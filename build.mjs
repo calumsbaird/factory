@@ -5,7 +5,7 @@ import { marked } from 'marked';
 
 const PAGES = [
   ['mission', 'Mission'], ['principles', 'Principles'], ['bottlenecks', 'Bottlenecks'],
-  ['levels', 'Levels'], ['ideas', 'Ideas to track'], ['setup', 'Setup prompt'], ['reading', 'Reading'],
+  ['levels', 'Levels'], ['architectures', 'Architectures'], ['ideas', 'Ideas to track'], ['setup', 'Setup prompt'], ['reading', 'Reading'],
 ];
 const OUT = 'dist';
 rmSync(OUT, { recursive: true, force: true });

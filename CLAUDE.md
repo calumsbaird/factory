@@ -2,7 +2,7 @@
 Reference site for the factory model: you run the factory that builds the product; human attention is the bottleneck. Planned home: factory.csbaird.com (not deployed from here).
 
 ## Layout
-- `pages/*.md`: one page each (mission, principles, bottlenecks, levels, ideas, setup, reading). Title = first `# `, lede = first `> `.
+- `pages/*.md`: one page each (mission, principles, bottlenecks, levels, architectures, ideas, setup, reading). Diagrams are inline SVG in the page. Title = first `# `, lede = first `> `.
 - `src/home.html`: the interactive map (home page). Plain HTML + inline JS; the build only injects the nav.
 - `src/page.css`, `src/nav.css`, `src/favicon.svg`: shared look.
 - `build.mjs`: `npm run build` → `dist/` (git-ignored). Add a page = add it to `PAGES` and to `pages/`.
