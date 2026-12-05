@@ -4,9 +4,9 @@
 
 > Rob Snyder (2026)
 
-- Growth comes from finding customers who already want what you make, not from pushing a product on people who don't.
-- Customers with PULL pull themselves through your process; pushed customers tend to leave.
-- Find real demand first, then build only what serves it.
+- Customer demand is all that matters.
+- Founders who find real demand stop pushing a product on a market that doesn't want it; customers pull it from them instead.
+- The PULL framework is a way to tell genuine demand from polite interest, before building for it.
 
 **Where it's used:** Home: the customer. Problem: [solving the right problem](../../mission/#solve-the-right-problem).
 
