@@ -31,7 +31,8 @@ a{color:var(--mac)}
 .legend i{display:inline-block;width:28px;height:0}
 .prog{height:3px;background:var(--line);margin-top:10px}
 .prog span{display:block;height:100%;width:0;background:var(--hum);transition:width .2s}
-svg text{font:500 13px Inter,system-ui,sans-serif;fill:var(--ink)}
+svg text{font:500 13px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+svg .nt,svg .ns{stroke:none}
 svg .nt{font:600 15px Inter,system-ui,sans-serif}
 svg .ns{font:400 12px Inter,system-ui,sans-serif;fill:var(--mute)}
 svg .box{stroke-width:1.2}
@@ -47,6 +48,9 @@ svg .box{stroke-width:1.2}
 .essay section.on{border-left-color:var(--ink)}
 .essay section:last-child{margin-bottom:0}
 .essay p{margin:0 0 10px;max-width:60ch}
+.essay ul{margin:0;padding-left:1.1em;max-width:60ch}
+.essay li{margin:0 0 6px}
+.essay li::marker{color:var(--mute)}
 .kind{font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin:0 0 6px;color:var(--mac)}
 .kind.h{color:var(--hum)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
@@ -58,6 +62,11 @@ svg .box{stroke-width:1.2}
   .layout{display:block}
   .figcol{padding-top:8px;top:0;z-index:2;background:var(--bg);padding-bottom:4px;border-bottom:1px solid var(--line)}
   .legend{display:none}
+  svg text{font-size:15px}
+  svg .nt{font-size:17px}
+  .top{padding-top:16px}
+  .lede{font-size:16px}
+  h1{font-size:clamp(26px,8vw,34px)}
   .essay{padding-top:4vh;padding-bottom:20vh}
   .essay section{margin-bottom:12vh;scroll-margin-top:calc(min(42vw,190px) + 24px)}
 }
@@ -69,13 +78,13 @@ nav.site{max-width:1200px;padding-left:max(4vw,16px);padding-right:max(4vw,16px)
 <body>
 <!--NAV-->
 <header class="top">
-  <h1>You don't build the product. You run the factory that builds it.</h1>
-  <p class="lede">Three boxes and five flows. The red ones run on human attention, and that's the bottleneck.</p>
+  <h1>Your attention is the bottleneck</h1>
+  <p class="lede">AI scales. You don't. So build everything around the one resource that can't.</p>
 </header>
 <div class="layout">
   <div class="figcol">
     <div class="fig">
-      <svg id="map" viewBox="0 0 420 172" role="group" aria-label="You, the factory and the customer, joined by five flows. Select a part to jump to its section."></svg>
+      <svg id="map" viewBox="0 0 420 112" role="group" aria-label="You, the factory and the customer, joined by five flows. Select a part to jump to its section."></svg>
     </div>
     <div class="prog" aria-hidden="true"><span id="prog"></span></div>
     <div class="legend">
@@ -87,69 +96,89 @@ nav.site{max-width:1200px;padding-left:max(4vw,16px);padding-right:max(4vw,16px)
 
   <article class="essay" id="essay">
     <section data-f="">
-      <p class="kind">The model</p>
-      <h2>Three boxes, five flows</h2>
-      <p>AI can now read, write and check far more than any one person. The work that's left for the human is deciding what's worth doing, and talking to the people it's for.</p>
-      <p>So stop thinking of yourself as the builder. You run a factory: you put intent in, the factory turns it into product, and customers tell you whether it mattered. Scroll on, or tap any part of the diagram.</p>
+      <p class="kind">Why</p>
+      <h2>AI writes more in an hour than you can read in a week</h2>
+      <ul>
+        <li>So the limit on what you can build is no longer typing. It's you: your attention, your judgment, your time.</li>
+        <li>Spend that on the few things only you can do. Hand everything else to a factory of agents.</li>
+        <li>Scroll on, or tap any part of the diagram.</li>
+      </ul>
     </section>
-
     <section data-f="operator">
       <p class="kind h">Actor · human</p>
       <h2>You</h2>
-      <p>A mushy human: limited attention, a rambling mind, and the usual biases. You hold the need, the goals and the decisions only you can make.</p>
-      <p>Everything else is the factory's job. Every minute you spend reading status or running commands is a minute not spent on the two things only you can do. <a href="mission/#mushy-humans">Mission: mushy humans</a>.</p>
+      <ul>
+        <li>A mushy human: limited attention, a rambling mind, the usual biases.</li>
+        <li>You hold the need, the goals, and the decisions only you can make.</li>
+        <li>Every minute spent reading status or running commands is a minute stolen from those. <a href="mission/#mushy-humans">Mushy humans</a></li>
+      </ul>
     </section>
-
     <section data-f="intent">
       <p class="kind h">Flow · scarce</p>
       <h2>Intent</h2>
-      <p>Needs, goals, decisions and corrections, in as few words as you can manage. Each ask is logged the moment it arrives, so nothing gets lost in a chat and nothing has to be said twice.</p>
-      <p>The test of good intent: could an agent tell, without asking you, whether the result met it? <a href="mission/#solve-the-right-problem">Mission: solve the right problem</a>.</p>
+      <ul>
+        <li>Needs, goals, decisions, corrections. As few words as possible.</li>
+        <li>Every ask is logged the moment it arrives, so nothing is said twice.</li>
+        <li>Good intent lets an agent tell, without asking, whether the result met it. <a href="mission/#solve-the-right-problem">Solve the right problem</a></li>
+      </ul>
     </section>
-
     <section data-f="factory">
       <p class="kind">The machine</p>
       <h2>The factory</h2>
-      <p>A coordinator turns intent into small, briefed tasks; agents build them; a pipeline tests, reviews with fresh eyes, and ships. It never waits on you: it decides, logs why, and carries on.</p>
-      <p>How it's wired depends on where it runs. See the <a href="examples/">Examples</a>.</p>
+      <ul>
+        <li>A coordinator turns intent into small, briefed tasks.</li>
+        <li>Agents build them; a pipeline tests, reviews with fresh eyes, and ships.</li>
+        <li>It never waits on you: it decides, logs why, and carries on. <a href="examples/">Examples</a></li>
+      </ul>
     </section>
-
     <section data-f="briefs">
       <p class="kind h">Flow · scarce</p>
       <h2>Briefs back to you</h2>
-      <p>Results, not status. What shipped, what's stuck, and at most one question, batched. Reading is attention too, so the factory compresses hard.</p>
+      <ul>
+        <li>Results, not status: what shipped and what's stuck.</li>
+        <li>At most one question, batched. Reading is attention too.</li>
+      </ul>
     </section>
-
     <section data-f="product">
       <p class="kind">Flow · scales</p>
       <h2>Product</h2>
-      <p>Small releases, often. Each one is instrumented, so every use produces data about what works and how long it took to get there.</p>
+      <ul>
+        <li>Small releases, often.</li>
+        <li>Instrumented, so every use says what works and how long it took.</li>
+      </ul>
     </section>
-
     <section data-f="customer">
       <p class="kind">Actor · outside your control</p>
       <h2>The customer</h2>
-      <p>The only judge of whether the work mattered. What they ask for isn't always what they need, and what they say they'll do isn't what they do. <a href="inspiration/mom-test/">The Mom Test</a>.</p>
+      <ul>
+        <li>The only judge of whether the work mattered.</li>
+        <li>What they ask for isn't always what they need; what they say isn't what they do. <a href="inspiration/mom-test/">The Mom Test</a></li>
+      </ul>
     </section>
-
     <section data-f="feedback">
       <p class="kind">Flow · scales</p>
       <h2>Feedback</h2>
-      <p>Usage, crashes and bug reports. They arrive messy and incomplete; the factory groups them, reopens the work they point to, and asks why five times before it patches anything. <a href="mission/#messy-bug-reports">Mission: messy bug reports</a>.</p>
+      <ul>
+        <li>Usage, crashes and bug reports, arriving messy and incomplete.</li>
+        <li>The factory groups them, reopens the work they point to, and asks why five times before it patches. <a href="mission/#messy-bug-reports">Messy bug reports</a></li>
+      </ul>
     </section>
-
     <section data-f="talk">
       <p class="kind h">Flow · scarce</p>
       <h2>Conversations</h2>
-      <p>The one flow worth spending yourself on. Talk to customers about their lives and what they did last week, not about your idea. This is where the next intent comes from. <a href="inspiration/case-study-factory/">Case-study approach</a>.</p>
+      <ul>
+        <li>The one flow worth spending yourself on.</li>
+        <li>Ask about their lives and last week, not your idea. This is where the next intent comes from. <a href="inspiration/case-study-factory/">Case-study approach</a></li>
+      </ul>
     </section>
-
     <section data-f="operator intent briefs talk">
       <p class="kind h">The constraint</p>
       <h2>The red lines are the bottleneck</h2>
-      <p>The machine flows scale with money and compute. The red ones don't: they all run through one person. So the factory spends your attention like the scarcest resource it has, and measures where work waits, because the bottleneck moves. <a href="inspiration/theory-of-constraints/">Theory of constraints</a>.</p>
+      <ul>
+        <li>Machine flows scale with money and compute. The red ones all run through one person.</li>
+        <li>So spend your attention like the scarcest thing you have, and measure where work waits, because the bottleneck moves. <a href="inspiration/theory-of-constraints/">Theory of constraints</a></li>
+      </ul>
     </section>
-
     <section data-f="">
       <p class="kind">Read on</p>
       <h2>Where next</h2>
@@ -166,20 +195,24 @@ nav.site{max-width:1200px;padding-left:max(4vw,16px);padding-right:max(4vw,16px)
 <script>
 {
 const svg=document.getElementById('map'),secs=[...document.querySelectorAll('#essay section')],prog=document.getElementById('prog');
-// Boxes [x,y,w,h], kind: h human, m machine, c outside control.
-const N=[{id:'operator',t:'You',s:'the owner',k:'h',b:[4,72,120,64]},{id:'factory',t:'Factory',s:'coordinator · agents',k:'m',b:[150,72,120,64]},{id:'customer',t:'Customer',s:'uses it, reports',k:'c',b:[296,72,120,64]}];
+const compact=matchMedia('(max-width:820px)').matches;
+// Boxes [x,y,w,h], kind: h human, m machine, c outside control. Phones get a shorter diagram without subtitles.
+const Y=compact?[44,40,14,8,60,74,36,100,112]:[72,64,30,22,92,116,62,156,172];
+const [by,bh,ay,ly,y1,y2,la,lb,H]=Y;
+svg.setAttribute('viewBox',`0 0 420 ${H}`);
+const N=[{id:'operator',t:'You',s:'the owner',k:'h',b:[4,by,120,bh]},{id:'factory',t:'Factory',s:'coordinator · agents',k:'m',b:[150,by,120,bh]},{id:'customer',t:'Customer',s:'uses it, reports',k:'c',b:[296,by,120,bh]}];
 const E=[
-  {id:'intent',k:'h',d:'M124 92H145',l:[137,62],t:'Intent'},
-  {id:'briefs',k:'h',d:'M150 116H129',l:[137,156],t:'Briefs'},
-  {id:'product',k:'m',d:'M270 92H291',l:[283,62],t:'Product'},
-  {id:'feedback',k:'m',d:'M296 116H275',l:[283,156],t:'Feedback'},
-  {id:'talk',k:'h',d:'M64 72V30H356V69',l:[210,22],t:'Conversations'}
+  {id:'intent',k:'h',d:`M124 ${y1}H145`,l:[137,la],t:'Intent'},
+  {id:'briefs',k:'h',d:`M150 ${y2}H129`,l:[137,lb],t:'Briefs'},
+  {id:'product',k:'m',d:`M270 ${y1}H291`,l:[283,la],t:'Product'},
+  {id:'feedback',k:'m',d:`M296 ${y2}H275`,l:[283,lb],t:'Feedback'},
+  {id:'talk',k:'h',d:`M64 ${by}V${ay}H356V${by-3}`,l:[210,ly],t:'Conversations'}
 ];
 const col=k=>k==='h'?'var(--hum)':'var(--mac)';
 svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--hum)"/></marker><marker id="am" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--mac)"/></marker></defs>`+
   E.map(e=>`<g class="hit" data-id="${e.id}" tabindex="0" role="button" aria-label="${e.t}"><path d="${e.d}" fill="none" stroke="transparent" stroke-width="20"/><path class="wire" d="${e.d}" fill="none" stroke="${col(e.k)}" stroke-width="${e.k==='h'?1.6:3.5}" ${e.k==='h'?'stroke-dasharray="5 4"':''} marker-end="url(#a${e.k})"/><text x="${e.l[0]}" y="${e.l[1]}" text-anchor="middle" dominant-baseline="central">${e.t}</text></g>`).join('')+
   N.map(n=>{const[x,y,w,h]=n.b;const f=n.k==='m'?'var(--panel)':'var(--bg)',st=n.k==='h'?'var(--hum)':n.k==='m'?'var(--mac)':'var(--mute)';
-    return `<g class="hit" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.t}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${f}" stroke="${st}" ${n.k==='c'?'stroke-dasharray="5 4"':''}/><text class="nt" x="${x+w/2}" y="${y+h/2-8}" text-anchor="middle" dominant-baseline="central">${n.t}</text><text class="ns" x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" dominant-baseline="central">${n.s}</text></g>`}).join('');
+    return `<g class="hit" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.t}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${f}" stroke="${st}" ${n.k==='c'?'stroke-dasharray="5 4"':''}/><text class="nt" x="${x+w/2}" y="${compact?y+h/2:y+h/2-8}" text-anchor="middle" dominant-baseline="central">${n.t}</text>${compact?'':`<text class="ns" x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" dominant-baseline="central">${n.s}</text>`}</g>`}).join('');
 const hits=[...svg.querySelectorAll('.hit')];
 let cur=-1;
 function activate(i){
