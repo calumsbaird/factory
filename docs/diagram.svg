@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 208" width="840" height="416" role="img" aria-label="You, the factory and the customer, joined by five flows: intent, briefs, product, feedback and conversations.">
+<style>
+svg{--bg:#ffffff;--ink:#111214;--mute:#6b7076;--hum:#b4585a;--mac:#4b6f8a;--panel:#f6f7f8}
+@media (prefers-color-scheme:dark){svg{--bg:#0e0f10;--ink:#ececec;--mute:#8b9096;--hum:#d07b7c;--mac:#7ba3bf;--panel:#16181a}}
+text{font:400 10.5px Inter,system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--ink)}
+.e{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.nt{font-weight:500;font-size:12px}.ns{font-weight:300;font-size:9.5px;fill:var(--mute)}.lg{font-size:9px;fill:var(--mute)}
+</style>
+<rect width="100%" height="100%" rx="8" style="fill:var(--bg)"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5L1 9z" style="fill:var(--hum)"/></marker><marker id="am" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M1 1L9 5L1 9z" style="fill:var(--mac)"/></marker></defs>
+<path d="M124 92H145" fill="none" style="stroke:var(--hum)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#ah)"/><text class="e" x="137" y="62" text-anchor="middle" dominant-baseline="central">Intent</text>
+<path d="M150 116H129" fill="none" style="stroke:var(--hum)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#ah)"/><text class="e" x="137" y="156" text-anchor="middle" dominant-baseline="central">Briefs</text>
+<path d="M270 92H291" fill="none" style="stroke:var(--mac)" stroke-width="1.5" marker-end="url(#am)"/><text class="e" x="283" y="62" text-anchor="middle" dominant-baseline="central">Product</text>
+<path d="M296 116H275" fill="none" style="stroke:var(--mac)" stroke-width="1.5" marker-end="url(#am)"/><text class="e" x="283" y="156" text-anchor="middle" dominant-baseline="central">Feedback</text>
+<path d="M64 72V30H356V69" fill="none" style="stroke:var(--hum)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#ah)"/><text class="e" x="210" y="22" text-anchor="middle" dominant-baseline="central">Conversations</text>
+<rect x="4" y="72" width="120" height="64" rx="6" style="fill:var(--bg);stroke:var(--hum)" stroke-width="1" /><text class="nt" x="64" y="96" text-anchor="middle" dominant-baseline="central">You</text><text class="ns" x="64" y="116" text-anchor="middle" dominant-baseline="central">the owner</text>
+<rect x="150" y="72" width="120" height="64" rx="6" style="fill:var(--panel);stroke:var(--mac)" stroke-width="1" /><text class="nt" x="210" y="96" text-anchor="middle" dominant-baseline="central">Factory</text><text class="ns" x="210" y="116" text-anchor="middle" dominant-baseline="central">people, agents or both</text>
+<rect x="296" y="72" width="120" height="64" rx="6" style="fill:var(--bg);stroke:var(--mute)" stroke-width="1" stroke-dasharray="4 4"/><text class="nt" x="356" y="96" text-anchor="middle" dominant-baseline="central">Customer</text><text class="ns" x="356" y="116" text-anchor="middle" dominant-baseline="central">uses it, reports</text>
+<path d="M24 196h18" style="stroke:var(--hum)" stroke-dasharray="4 4"/><text class="lg" x="48" y="196" dominant-baseline="central">Human (doesn't scale)</text>
+<path d="M160 196h18" style="stroke:var(--mac)" stroke-width="1.5"/><text class="lg" x="184" y="196" dominant-baseline="central">Machine (scales)</text>
+<path d="M276 196h18" style="stroke:var(--mute)" stroke-dasharray="4 4"/><text class="lg" x="300" y="196" dominant-baseline="central">Outside your control</text>
+</svg>
