@@ -72,7 +72,7 @@ h2.sub{font-size:20px;margin:28px 0 10px}
   <div class="tab">The factory model</div>
   <h1>You don't build the product. You run the factory that builds it.</h1>
   <p class="lede">Thin red lines run on human attention. That’s the bottleneck.</p>
-  <div class="fig"><svg id="map" role="img" aria-label="Operator, factory and customer connected by five flows"></svg></div>
+  <div class="fig"><svg id="map" role="img" aria-label="You, the factory and customer connected by five flows"></svg></div>
   <div class="legend">
     <span><i style="border-top:1.5px dashed var(--hum)"></i>Human bandwidth (scarce)</span>
     <span><i style="border-top:5px solid var(--mac)"></i>Machine (scalable)</span>
@@ -101,8 +101,7 @@ h2.sub{font-size:20px;margin:28px 0 10px}
     <span><i class="sw" style="background:var(--panel);border:1px solid var(--mute)"></i>Parked or gated</span>
     <span><i class="sw" style="border:1px dashed var(--mute)"></i>Killed, kept as a lesson</span>
   </div>
-  <p class="note">Case study: a generative zombie game (coming).</p>
-  <section class="panel" id="fpanel" aria-live="polite"></section>
+    <section class="panel" id="fpanel" aria-live="polite"></section>
   <div class="principles">
     <div><b>Folders</b><span>One per node</span></div>
     <div><b>Git</b><span>One branch per leaf</span></div>
@@ -116,7 +115,7 @@ h2.sub{font-size:20px;margin:28px 0 10px}
 {
 const D={
   intro:{kind:'Overview',title:'Tap a line or a box',body:'Each one opens a short summary here.'},
-  operator:{kind:'Actor · human',title:'Operator',body:'A mushy human holding the need, goals and objectives.',watch:'Time spent on briefs vs customers'},
+  operator:{kind:'Actor · human',title:'You, the owner',body:'A mushy human holding the need, goals and objectives. See the <a href="mission/">Mission</a>.',watch:'Time spent on briefs vs customers'},
   customer:{kind:'Actor · outside our control',title:'Customer',body:'What they ask for isn’t always what they need.',watch:'Do they come back?'},
   intent:{kind:'Flow · scarce',title:'Intent',body:'Ideas, decisions and corrections. Light enough to rebuild from.',watch:'Ideas not yet sharpened into objectives'},
   briefs:{kind:'Flow · scarce',title:'Briefs',body:'Selectively compressed: what changed, what’s stuck, what needs you.',watch:'Unanswered questions, and their age'},
@@ -131,7 +130,7 @@ const E=[
   {id:'feedback',k:'m',a:'customer',b:'factory'},
   {id:'talk',k:'h',a:'operator',b:'customer'}
 ];
-const N=[{id:'operator',t:'Operator',s:'Mushy human',k:'h'},{id:'factory',t:'Factory',s:'Tap to go inside',k:'m'},{id:'customer',t:'Customer',s:'Outside our control',k:'c'}];
+const N=[{id:'operator',t:'You',s:'The owner, a mushy human',k:'h'},{id:'factory',t:'Factory',s:'Tap to go inside',k:'m'},{id:'customer',t:'Customer',s:'Outside our control',k:'c'}];
 const s=document.getElementById('map'),panel=document.getElementById('panel');
 let sel=null;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
