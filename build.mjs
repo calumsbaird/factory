@@ -14,15 +14,20 @@ mkdirSync(OUT, { recursive: true });
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // root: relative prefix to the site root, so dist/ works from file:// and any host.
+// Set to the public repo URL to show GitHub links in the nav and footer.
+const REPO = '';
+const GH = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+const THEME = `<button type="button" class="theme" aria-label="Toggle light and dark mode" title="Light / dark"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button><script>{const r=document.documentElement,k='theme',t=localStorage.getItem(k);if(t)r.dataset.theme=t;document.currentScript.previousElementSibling.onclick=()=>{const d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark';localStorage.setItem(k,r.dataset.theme)}}</script>`;
+const FOOTER = `<footer class="site"><div><span>© 2026 <a href="https://csbaird.com/">csbaird.com</a></span>${REPO ? `<a class="gh" href="${REPO}">${GH}<span>Star on GitHub</span></a>` : ''}</div></footer>`;
 const nav = (cur, root) => `<nav class="site"><a class="brand${cur === '' ? ' cur' : ''}" href="${root}">Factory</a>${
-  PAGES.map(([p, t]) => `<a${cur === p ? ' class="cur" aria-current="page"' : ''} href="${root}${p}/">${t}</a>`).join('')}</nav>`;
+  PAGES.map(([p, t]) => `<a${cur === p ? ' class="cur" aria-current="page"' : ''} href="${root}${p}/">${t}</a>`).join('')}<span class="tools">${REPO ? `<a class="gh" href="${REPO}" aria-label="GitHub repository">${GH}</a>` : ''}${THEME}</span></nav>`;
 
 const NAVCSS = readFileSync('src/nav.css', 'utf8');
 const PAGECSS = readFileSync('src/page.css', 'utf8');
 // A copy button on each code block (the setup prompt is meant to be pasted).
 const COPY = `<script>document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';b.onclick=()=>navigator.clipboard.writeText(p.innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy'});p.before(b)})</script>`;
 
-const TOGGLE = `<script>{const v=document.querySelector('.mdview'),r=v.querySelector('.mdr'),s=v.querySelector('.mds');v.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const src=b.dataset.v==='s';r.hidden=src;s.hidden=!src;v.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});const c=v.querySelector('.mdcopy');c.onclick=()=>navigator.clipboard.writeText(s.textContent).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)},()=>{c.textContent='Select and copy'})}</script>`;
+const TOGGLE = `<script>{const v=document.querySelector('.mdview'),r=v.querySelector('.mdr'),s=v.querySelector('.mds');v.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const src=b.dataset.v==='s';r.hidden=src;s.hidden=!src;v.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});const c=v.querySelector('.mdcopy'),l=c.querySelector('span');c.onclick=()=>navigator.clipboard.writeText(s.textContent).then(()=>{l.textContent='Copied';setTimeout(()=>l.textContent='Copy',1500)},()=>{l.textContent='Select and copy'})}</script>`;
 
 // Tables: give each cell its column header as data-label so narrow screens can stack rows.
 function labelTables(html) {
@@ -41,7 +46,7 @@ function render(file, cur, title, root, out) {
   let inc = '';
   const md = readFileSync(file, 'utf8').replace(/^<!--include:(.+?)-->$/m, (m, f) => {
     const src = readFileSync(f.trim(), 'utf8');
-    inc = `<div class="mdview"><div class="mdbar" role="group" aria-label="View"><button type="button" class="on" data-v="r" aria-pressed="true">Rendered</button><button type="button" data-v="s" aria-pressed="false">Markdown</button><button type="button" class="mdcopy" aria-live="polite">Copy</button></div><div class="mdr">${marked.parse(src).replace(/<(\/?)h([1-5])/g, (m, c, n) => `<${c}h${+n + 1}`)}</div><pre class="mds" hidden>${esc(src)}</pre></div>${TOGGLE}`;
+    inc = `<div class="mdview"><div class="mdbar"><span class="seg" role="group" aria-label="View"><button type="button" class="on" data-v="r" aria-pressed="true">Preview</button><button type="button" data-v="s" aria-pressed="false">Markdown</button></span><button type="button" class="mdcopy" aria-live="polite"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>Copy</span></button></div><div class="mdr">${marked.parse(src).replace(/<(\/?)h([1-5])/g, (m, c, n) => `<${c}h${+n + 1}`)}</div><pre class="mds" hidden>${esc(src)}</pre></div>${TOGGLE}`;
     return '<p>INCLUDE-HERE</p>';
   });
   const h1 = (md.match(/^# (.+)$/m) || [, title])[1];
@@ -66,6 +71,7 @@ ${nav(cur, root)}
 <main class="wrap doc">
 ${html}
 </main>
+${FOOTER}
 ${html.includes('<pre>') ? COPY : ''}
 </body>
 </html>
@@ -85,7 +91,8 @@ for (const [name, title] of PAGES) {
 
 const home = readFileSync('src/home.html', 'utf8')
   .replace('<!--NAVCSS-->', NAVCSS)
-  .replace('<!--NAV-->', nav('', './'));
+  .replace('<!--NAV-->', nav('', './'))
+  .replace('</body>', FOOTER + '\n</body>');
 writeFileSync(`${OUT}/index.html`, home);
 writeFileSync(`${OUT}/favicon.svg`, readFileSync('src/favicon.svg'));
 writeFileSync(`${OUT}/factory-setup.md`, readFileSync('prompt/factory-setup.md'));
