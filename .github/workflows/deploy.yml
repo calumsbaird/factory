@@ -1,0 +1,42 @@
+# factory-site (factory.csbaird.com), on every merge to main (DEPLOY.md): build, versions upload, smoke the new version
+# at 0%, 10% for 2 min, 100%. A failed smoke puts the old version back. Rollback: the rollback workflow.
+name: deploy factory-site
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["sources/**", "README.md", "CLAUDE.md"]
+  workflow_dispatch:
+concurrency: { group: deploy-factory-site, cancel-in-progress: false }
+permissions: { contents: read }
+env:
+  CLOUDFLARE_ACCOUNT_ID: f4f6a8db2360c1780a9f05091eff393a
+  WRANGLER_VERSION: 4.171.0
+jobs:
+  token:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs: { ok: "${{ steps.t.outputs.ok }}" }
+    steps:
+      - id: t
+        env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        run: |
+          if [ -n "$T" ]; then echo ok=true >> "$GITHUB_OUTPUT"
+          else echo "::notice::CLOUDFLARE_API_TOKEN is not set: factory-site deploy skipped (DEPLOY.md)"; echo ok=false >> "$GITHUB_OUTPUT"; fi
+  deploy:
+    needs: token
+    if: needs.token.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+      - run: echo "$GITHUB_SHA" > dist/__version.txt
+      - run: npm i -g wrangler@$WRANGLER_VERSION
+      - name: Roll out
+        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        run: >-
+          node .github/deploy/rollout.mjs deploy --worker factory-site --config wrangler.jsonc --stages 10,100 --bake 120
+          --smoke "node .github/deploy/smoke-http.mjs --host factory.csbaird.com --marker /__version.txt=$GITHUB_SHA
+          /=200:text/html /mission/=200:text/html /usage-export.mjs=200 /api/health=200 /board/=301"
