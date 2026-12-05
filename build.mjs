@@ -58,7 +58,7 @@ function render(file, cur, title, root, out) {
 <meta name="description" content="${esc(lede.replace(/[*_`]/g, '') || h1)}">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
 <style>${PAGECSS}${NAVCSS}</style>
 </head>
 <body>
