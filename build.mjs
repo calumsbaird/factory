@@ -22,6 +22,8 @@ const PAGECSS = readFileSync('src/page.css', 'utf8');
 // A copy button on each code block (the setup prompt is meant to be pasted).
 const COPY = `<script>document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';b.onclick=()=>navigator.clipboard.writeText(p.innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy'});p.before(b)})</script>`;
 
+const TOGGLE = `<script>{const v=document.querySelector('.mdview'),r=v.querySelector('.mdr'),s=v.querySelector('.mds');v.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const src=b.dataset.v==='s';r.hidden=src;s.hidden=!src;v.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});const c=v.querySelector('.mdcopy');c.onclick=()=>navigator.clipboard.writeText(s.textContent).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)},()=>{c.textContent='Select and copy'})}</script>`;
+
 // Tables: give each cell its column header as data-label so narrow screens can stack rows.
 function labelTables(html) {
   return html.replace(/<table>([\s\S]*?)<\/table>/g, (t, inner) => {
@@ -35,11 +37,17 @@ function labelTables(html) {
 }
 
 function render(file, cur, title, root, out) {
-  const md = readFileSync(file, 'utf8').replace(/^<!--include:(.+?)-->$/m, (m, f) => '```markdown\n' + readFileSync(f.trim(), 'utf8') + '```');
+  // <!--include:path--> shows a markdown file rendered, with a toggle to its source and a copy button.
+  let inc = '';
+  const md = readFileSync(file, 'utf8').replace(/^<!--include:(.+?)-->$/m, (m, f) => {
+    const src = readFileSync(f.trim(), 'utf8');
+    inc = `<div class="mdview"><div class="mdbar" role="group" aria-label="View"><button type="button" class="on" data-v="r" aria-pressed="true">Rendered</button><button type="button" data-v="s" aria-pressed="false">Markdown</button><button type="button" class="mdcopy" aria-live="polite">Copy</button></div><div class="mdr">${marked.parse(src).replace(/<(\/?)h([1-5])/g, (m, c, n) => `<${c}h${+n + 1}`)}</div><pre class="mds" hidden>${esc(src)}</pre></div>${TOGGLE}`;
+    return '<p>INCLUDE-HERE</p>';
+  });
   const h1 = (md.match(/^# (.+)$/m) || [, title])[1];
   title = title || h1;
   const lede = (md.match(/^> (.+)$/m) || [, ''])[1];
-  const html = labelTables(marked.parse(md)).replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (m, n, t) =>
+  const html = labelTables(marked.parse(md)).replace('<p>INCLUDE-HERE</p>', () => inc).replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (m, n, t) =>
     `<h${n} id="${t.replace(/<[^>]+>/g, '').toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}">${t}</h${n}>`);
   const page = `<!DOCTYPE html>
 <html lang="en">
