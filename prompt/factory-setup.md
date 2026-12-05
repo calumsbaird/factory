@@ -1,9 +1,5 @@
 # Factory setup prompt (draft)
 
-<!-- Copy this file into a project, or paste it to an agent at the project root.
-It starts a new factory or improves an existing one. Draft: section headings and
-the points each section should cover. -->
-
 ## 1. What this is
 - A factory is anything that turns intent into outcomes: people, AI agents, or both.
 - One bottleneck sets its pace. The job is to find it, fix it, and repeat.
