@@ -1,12 +1,13 @@
-// Build: pages/*.md -> dist/<name>/index.html; src/home.html -> dist/index.html.
+// Build: pages/<name>.md -> dist/<name>/index.html; pages/<name>/<sub>.md -> dist/<name>/<sub>/index.html;
+// src/home.html -> dist/index.html.
 // Usage: node build.mjs   (no network, one dependency: marked)
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { marked } from 'marked';
 
 const PAGES = [
-  ['mission', 'Mission'], ['principles', 'Principles'], ['bottlenecks', 'Bottlenecks'],
-  ['levels', 'Levels'], ['architectures', 'Architectures'], ['ideas', 'Ideas to track'],
-  ['instructions', 'Project instructions'], ['setup', 'Setup prompt'], ['influences', 'Influences'],
+  ['mission', 'Mission'], ['inspiration', 'Inspiration'], ['examples', 'Examples'],
+  ['levels', 'Maturity levels'], ['principles', 'Principles'],
+  ['instructions', 'Project instructions'], ['setup', 'Setup prompt'],
 ];
 const OUT = 'dist';
 rmSync(OUT, { recursive: true, force: true });
@@ -34,11 +35,13 @@ function labelTables(html) {
   });
 }
 
-for (const [name, title] of PAGES) {
-  const md = readFileSync(`pages/${name}.md`, 'utf8');
+function render(file, cur, title, root, out) {
+  const md = readFileSync(file, 'utf8');
   const h1 = (md.match(/^# (.+)$/m) || [, title])[1];
+  title = title || h1;
   const lede = (md.match(/^> (.+)$/m) || [, ''])[1];
-  const html = labelTables(marked.parse(md));
+  const html = labelTables(marked.parse(md)).replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (m, n, t) =>
+    `<h${n} id="${t.replace(/<[^>]+>/g, '').toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}">${t}</h${n}>`);
   const page = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,13 +49,13 @@ for (const [name, title] of PAGES) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · The factory model</title>
 <meta name="description" content="${esc(lede.replace(/[*_`]/g, '') || h1)}">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <style>${PAGECSS}${NAVCSS}</style>
 </head>
 <body>
-${nav(name, '../')}
+${nav(cur, root)}
 <main class="wrap doc">
 ${html}
 </main>
@@ -60,8 +63,17 @@ ${html.includes('<pre>') ? COPY : ''}
 </body>
 </html>
 `;
-  mkdirSync(`${OUT}/${name}`, { recursive: true });
-  writeFileSync(`${OUT}/${name}/index.html`, page);
+  mkdirSync(out, { recursive: true });
+  writeFileSync(`${out}/index.html`, page);
+}
+
+let count = 0;
+for (const [name, title] of PAGES) {
+  render(`pages/${name}.md`, name, title, '../', `${OUT}/${name}`); count++;
+  // Subpages: pages/<name>/<sub>.md, linked from the parent page.
+  if (existsSync(`pages/${name}`)) for (const f of readdirSync(`pages/${name}`).filter(f => f.endsWith('.md'))) {
+    render(`pages/${name}/${f}`, name, '', '../../', `${OUT}/${name}/${f.slice(0, -3)}`); count++;
+  }
 }
 
 const home = readFileSync('src/home.html', 'utf8')
@@ -73,4 +85,17 @@ writeFileSync(`${OUT}/favicon.svg`, readFileSync('src/favicon.svg'));
 // Checks: every page built, every nav link resolves.
 const built = readdirSync(OUT);
 for (const [p] of PAGES) if (!built.includes(p)) { console.error(`FAILED: missing ${p}`); process.exit(1); }
-console.log(`built ${PAGES.length + 1} pages into ${OUT}/`);
+// Every relative link in a built page must resolve to a built page.
+const bad = [];
+const walk = d => readdirSync(d, { withFileTypes: true }).forEach(e => {
+  const p = `${d}/${e.name}`;
+  if (e.isDirectory()) return walk(p);
+  if (!p.endsWith('.html')) return;
+  for (const [, h] of readFileSync(p, 'utf8').matchAll(/href="([^"#:]*\/)"/g)) {
+    const t = new URL(h, `file:///${p}`).pathname.slice(1);
+    if (!existsSync(`${t}index.html`)) bad.push(`${p} -> ${h}`);
+  }
+});
+walk(OUT);
+if (bad.length) { console.error('FAILED: broken links\n' + bad.join('\n')); process.exit(1); }
+console.log(`built ${count + 1} pages into ${OUT}/`);
