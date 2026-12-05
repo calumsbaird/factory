@@ -19,9 +19,9 @@
 |---|---|---|
 | Donald Reinertsen, *The Principles of Product Development Flow* (2009) | In knowledge work the queues are invisible; batch size and cost of delay drive lead time. | Small batches; ship trains; measuring waits |
 | John Little, "A Proof for the Queuing Formula L = λW" (1961) | Work in progress = throughput × lead time. Cut WIP to cut lead time. | Limits on active bets and open tasks |
-| Taiichi Ohno, *Toyota Production System* (1988) | Stop the line on a defect and ask why five times; fix the process, not the person. | Five whys on every bug; lessons that become checks |
+| Taiichi Ohno, *Toyota Production System* (English edition 1988) | Stop the line on a defect and ask why five times; fix the process, not the person. | Five whys on every bug; lessons that become checks |
 | Nicole Forsgren, Jez Humble, Gene Kim, *Accelerate* (2018); DORA (dora.dev) | Four key metrics (lead time, deploy frequency, change failure rate, time to restore) predict delivery performance. | Ask-to-live time; repeat-report rate |
-| NASA Lessons Learned Information System; NPR 8621.1 (mishap investigation) | One lesson per failure, searchable and fed into the next project; root causes are organisational. | One-line lessons file; process fixes |
+| NASA Lessons Learned Information System; NPR 8621.1 (mishap investigation) | One lesson per failure, searchable and fed into the next project; look for root causes, not blame. | One-line lessons file; process fixes |
 
 ## The human side
 

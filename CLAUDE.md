@@ -9,7 +9,7 @@ Reference site for the factory model: you run the factory that builds the produc
 - `build.mjs`: `npm run build` → `dist/` (git-ignored). Add a page = add it to `PAGES` and to `pages/`.
 
 ## Rules
-- Tables and one-liners, no essays. Each page reads in under 3 minutes (~700 words max; Mission up to ~1,000).
+- Tables and one-liners, no essays. Each page reads in under 3 minutes (~700 words max; Mission up to ~1,200).
 - Generic only: no project-specific detail (game terms, task ids, hosts, ports, dollar figures from one project).
 - Nothing private: no emails, IPs, tokens, account or database ids.
 - Principles keep the shape: rule, why, check, measure. Bottlenecks: symptom, measure, fix.

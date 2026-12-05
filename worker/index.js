@@ -8,10 +8,12 @@ const OLD = 'https://factory.game.csbaird.com';
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname.startsWith('/api/') || url.pathname === '/usage-export.mjs') {
+    if ((url.pathname === '/api' || url.pathname.startsWith('/api/')) || url.pathname === '/usage-export.mjs') {
       if (env.OLD) return env.OLD.fetch(req);
       return fetch(new Request(OLD + url.pathname + url.search, req));
     }
-    return Response.redirect(OLD + url.pathname + url.search, 301);
+    // 301 for page links; 308 keeps the method and body of anything else.
+    const code = req.method === 'GET' || req.method === 'HEAD' ? 301 : 308;
+    return Response.redirect(OLD + url.pathname + url.search, code);
   },
 };
