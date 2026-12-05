@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The factory model</title>
+<meta name="description" content="A map of building with AI agents: you run the factory that builds the product, and human attention is the bottleneck.">
+<link rel="canonical" href="https://factory.csbaird.com/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* The factory model map. Standalone on purpose: it is an interactive figure,
+   not a Markdown page; build.mjs only injects the site nav. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#55606a,#9aabb5);--hum:light-dark(#e3120b,#ff5a4f);--mac:light-dark(#2e6f8e,#6fb3d4);--panel:light-dark(#e3ecf0,#1a2a32);--line:light-dark(#c9d5db,#2c3e48)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.home{display:inline-block;font-size:14px;color:var(--mute);text-decoration:none;margin-bottom:20px}
+.home:hover{color:var(--ink)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px);text-wrap:balance}
+h2{font-size:24px}
+.lede{font-size:17px;max-width:60ch;margin:12px 0 0;color:var(--mute)}
+.tab{display:inline-block;background:var(--hum);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;margin-bottom:14px}
+.fig{position:relative;margin-top:24px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.fig svg{display:block;width:100%}
+svg text{font:500 13px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .nt{font:600 15px Inter,system-ui,sans-serif;stroke:none}
+svg .ns{font:400 12px Inter,system-ui,sans-serif;fill:var(--mute);stroke:none}
+.hit{cursor:pointer;outline:none}
+.hit:focus-visible .box,.hit:focus-visible .wire{stroke-width:3}
+.dim{opacity:.28;transition:opacity .2s}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;color:var(--mute);padding:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:32px;height:0}
+.panel{background:var(--panel);padding:20px clamp(16px,3vw,28px);margin-top:16px;min-height:120px}
+.kind{font-size:13px;font-weight:600;margin:0 0 4px}
+.panel p{margin:8px 0 0;max-width:62ch}
+.panel dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:14px 0 0}
+.panel dt{font-weight:600;font-size:14px}
+.panel dd{margin:0;font-size:15px}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:16px 24px;margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+.principles b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:19px;font-weight:600;line-height:1.2}
+.principles span{font-size:14px;color:var(--mute)}
+button.back{font:inherit;font-size:15px;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer;margin-bottom:20px}
+button.back:focus-visible{outline:2px solid var(--mac);outline-offset:2px}
+[hidden]{display:none!important}
+h2.sub{font-size:20px;margin:28px 0 10px}
+.legend i.sw{width:14px;height:14px}
+.pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.gauge{font:inherit;text-align:left;background:var(--panel);color:var(--ink);border:1px solid transparent;padding:10px 12px;min-height:44px;cursor:pointer}
+.gauge:focus-visible{outline:2px solid var(--mac);outline-offset:2px}
+.gauge.on{border-color:var(--ink)}
+.gauge b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:14px;font-weight:600}
+.gauge small{display:block;font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--line);margin-top:8px}
+.bar span{display:block;height:100%;background:var(--mac)}
+.gauge.bind .bar span{background:var(--hum)}
+.gauge.bind b em{font-style:normal;color:var(--hum);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:600px){.panel dl{grid-template-columns:minmax(0,1fr)}.panel dd{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){.dim{transition:none}}
+<!--NAVCSS-->
+</style>
+</head>
+<body>
+<!--NAV--><main class="wrap" id="overview">
+  <div class="tab">The factory model</div>
+  <h1>You don't build the product. You run the factory that builds it.</h1>
+  <p class="lede">Thin red lines run on human attention. That’s the bottleneck.</p>
+  <div class="fig"><svg id="map" role="img" aria-label="Operator, factory and customer connected by five flows"></svg></div>
+  <div class="legend">
+    <span><i style="border-top:1.5px dashed var(--hum)"></i>Human bandwidth (scarce)</span>
+    <span><i style="border-top:5px solid var(--mac)"></i>Machine (scalable)</span>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+  <div class="principles">
+    <div><b>Attention is the bottleneck</b><span>Not generation</span></div>
+    <div><b>Intent over spec</b><span>Need, goals, objectives</span></div>
+    <div><b>Briefs compress</b><span>Picture first, words on tap</span></div>
+    <div><b>Converge, don't perfect</b><span>Every loop tightens</span></div>
+  </div>
+</main>
+
+<main class="wrap" id="factory" hidden>
+  <button class="back" id="back" type="button">← Back to the map</button>
+  <div class="tab" style="background:var(--mac)">Inside the factory</div>
+  <h1>One agent, one tree of bets, one shared pool.</h1>
+  <p class="lede">The tightest resource lights up the bets that use it.</p>
+  <p class="note">Example: a made-up product studio. Pool levels are illustrative.</p>
+  <h2 class="sub">Shared pool</h2>
+  <div class="pool" id="pool"></div>
+  <h2 class="sub">Bet tree</h2>
+  <div class="fig"><svg id="tree" role="img" aria-label="Bet tree for an example product studio"></svg></div>
+  <div class="legend">
+    <span><i class="sw" style="background:color-mix(in srgb,var(--mac) 14%,var(--bg));border:1px solid var(--mac)"></i>Active</span>
+    <span><i class="sw" style="background:var(--panel);border:1px solid var(--mute)"></i>Parked or gated</span>
+    <span><i class="sw" style="border:1px dashed var(--mute)"></i>Killed, kept as a lesson</span>
+  </div>
+  <p class="note">Case study: a generative zombie game (coming).</p>
+  <section class="panel" id="fpanel" aria-live="polite"></section>
+  <div class="principles">
+    <div><b>Folders</b><span>One per node</span></div>
+    <div><b>Git</b><span>One branch per leaf</span></div>
+    <div><b>Libraries</b><span>Outlive their bets</span></div>
+    <div><b>Time</b><span>Every bet time-boxed</span></div>
+    <div><b>Long builds</b><span>Start it, hand back. Parent stays lean</span></div>
+  </div>
+</main>
+
+<script>
+{
+const D={
+  intro:{kind:'Overview',title:'Tap a line or a box',body:'Each one opens a short summary here.'},
+  operator:{kind:'Actor · human',title:'Operator',body:'A mushy human holding the need, goals and objectives.',watch:'Time spent on briefs vs customers'},
+  customer:{kind:'Actor · outside our control',title:'Customer',body:'What they ask for isn’t always what they need.',watch:'Do they come back?'},
+  intent:{kind:'Flow · scarce',title:'Intent',body:'Ideas, decisions and corrections. Light enough to rebuild from.',watch:'Ideas not yet sharpened into objectives'},
+  briefs:{kind:'Flow · scarce',title:'Briefs',body:'Selectively compressed: what changed, what’s stuck, what needs you.',watch:'Unanswered questions, and their age'},
+  talk:{kind:'Flow · scarce',title:'Conversations',body:'Interviews, support, watching people play. Empathy is the key skill.',watch:'Days since the last one'},
+  product:{kind:'Flow · scalable',title:'Product',body:'Features and releases, instrumented so every use produces feedback.',watch:'Days from intent to a customer'},
+  feedback:{kind:'Flow · scalable',title:'Feedback',body:'Usage, analytics and tickets. The factory distils it into briefs.',watch:'Releases not yet measured'}
+};
+const E=[
+  {id:'intent',k:'h',a:'operator',b:'factory'},
+  {id:'briefs',k:'h',a:'factory',b:'operator'},
+  {id:'product',k:'m',a:'factory',b:'customer'},
+  {id:'feedback',k:'m',a:'customer',b:'factory'},
+  {id:'talk',k:'h',a:'operator',b:'customer'}
+];
+const N=[{id:'operator',t:'Operator',s:'Mushy human',k:'h'},{id:'factory',t:'Factory',s:'Tap to go inside',k:'m'},{id:'customer',t:'Customer',s:'Outside our control',k:'c'}];
+const s=document.getElementById('map'),panel=document.getElementById('panel');
+let sel=null;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function layout(W){
+  if(W>=560){
+    const m=8,bw=Math.min(180,(W-2*m)*.24),g=(W-2*m-3*bw)/2,by=96,bh=72,H=by+bh+52;
+    const x=[m,m+bw+g,m+2*(bw+g)],c=x.map(v=>v+bw/2),y1=by+24,y2=by+bh-24,gm=i=>x[i]+bw+g/2;
+    return{H,box:{operator:[x[0],by,bw,bh],factory:[x[1],by,bw,bh],customer:[x[2],by,bw,bh]},
+      e:{intent:{d:`M${x[0]+bw} ${y1}H${x[1]-4}`,l:[gm(0),by-12,'middle']},
+         briefs:{d:`M${x[1]} ${y2}H${x[0]+bw+4}`,l:[gm(0),by+bh+22,'middle']},
+         product:{d:`M${x[1]+bw} ${y1}H${x[2]-4}`,l:[gm(1),by-12,'middle']},
+         feedback:{d:`M${x[2]} ${y2}H${x[1]+bw+4}`,l:[gm(1),by+bh+22,'middle']},
+         talk:{d:`M${c[0]} ${by-4}V44H${c[2]}V${by-4}`,l:[W/2,28,'middle']}}};
+  }
+  const bw=Math.min(190,W*.5),cx=W*.42,bh=60,ys=[16,156,296],H=ys[2]+bh+16,L=cx-bw/2,R=cx+bw/2,rx=W-14;
+  return{H,box:{operator:[L,ys[0],bw,bh],factory:[L,ys[1],bw,bh],customer:[L,ys[2],bw,bh]},
+    e:{intent:{d:`M${cx-22} ${ys[0]+bh}V${ys[1]-4}`,l:[cx-30,(ys[0]+bh+ys[1])/2,'end']},
+       briefs:{d:`M${cx+22} ${ys[1]}V${ys[0]+bh+4}`,l:[cx+30,(ys[0]+bh+ys[1])/2,'start']},
+       product:{d:`M${cx-22} ${ys[1]+bh}V${ys[2]-4}`,l:[cx-30,(ys[1]+bh+ys[2])/2,'end']},
+       feedback:{d:`M${cx+22} ${ys[2]}V${ys[1]+bh+4}`,l:[cx+30,(ys[1]+bh+ys[2])/2,'start']},
+       talk:{d:`M${R+4} ${ys[0]+bh/2}H${rx}V${ys[2]+bh/2}H${R+4}`,l:[(R+rx)/2,ys[1]+bh/2,'middle']}}};
+}
+function draw(){
+  const W=s.clientWidth||360,G=layout(W);
+  s.setAttribute('viewBox',`0 0 ${W} ${G.H}`);s.style.height=G.H+'px';
+  const on=id=>!sel||sel===id||(E.find(e=>e.id===sel)&&[E.find(e=>e.id===sel).a,E.find(e=>e.id===sel).b].includes(id));
+  let h=`<defs>${['h','m'].map(k=>`<marker id="a${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${k==='m'?3.4:7}" markerHeight="${k==='m'?3.4:7}" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" style="fill:var(--${k==='h'?'hum':'mac'})"/></marker>`).join('')}</defs>`;
+  h+=E.map(e=>{const g=G.e[e.id],c=e.k==='h'?'var(--hum)':'var(--mac)',w=e.k==='h'?1.5:5,da=e.k==='h'?'5 4':'none',st=e.id==='talk'?` marker-start="url(#a${e.k})"`:'',lbl=D[e.id].title;
+    return `<g class="hit${on(e.id)?'':' dim'}" data-id="${e.id}" tabindex="0" role="button" aria-label="${esc(lbl)}"><path d="${g.d}" fill="none" stroke="transparent" stroke-width="24"/><path class="wire" d="${g.d}" fill="none" style="stroke:${c}" stroke-width="${sel===e.id?w+1.5:w}" stroke-dasharray="${da}" marker-end="url(#a${e.k})"${st}/><text x="${g.l[0]}" y="${g.l[1]}" text-anchor="${g.l[2]}" dominant-baseline="central">${esc(lbl)}</text></g>`}).join('');
+  h+=N.map(n=>{const[x,y,w,ht]=G.box[n.id],f=n.k==='h'?'color-mix(in srgb,var(--hum) 10%,var(--bg))':n.k==='m'?'color-mix(in srgb,var(--mac) 14%,var(--bg))':'var(--bg)',st=n.k==='h'?'var(--hum)':n.k==='m'?'var(--mac)':'var(--mute)';
+    return `<g class="hit${on(n.id)?'':' dim'}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${ht}" rx="4" style="fill:${f};stroke:${st}" stroke-width="${sel===n.id?2.5:1}" ${n.k==='c'?'stroke-dasharray="5 4"':''}/><text class="nt" x="${x+w/2}" y="${y+ht/2-9}" text-anchor="middle" dominant-baseline="central">${n.t}</text><text class="ns" x="${x+w/2}" y="${y+ht/2+11}" text-anchor="middle" dominant-baseline="central">${n.s}</text></g>`}).join('');
+  s.innerHTML=h;
+}
+function show(id){
+  const d=D[id]||D.intro;
+  panel.innerHTML=`<p class="kind" style="color:${/human/.test(d.kind)?'var(--hum)':/machine/.test(d.kind)?'var(--mac)':'var(--mute)'}">${d.kind}</p><h2>${d.title}</h2><p>${d.body}</p>${d.watch?`<dl><dt>Watch</dt><dd>${d.watch}</dd></dl>`:''}`;
+}
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function reveal(el){const r=el.getBoundingClientRect();if(r.top>innerHeight-80||r.bottom<0)el.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})}
+function pick(id){
+  if(id==='factory'){location.hash='factory';return}
+  sel=sel===id?null:id;show(sel||'intro');draw();if(sel)reveal(panel);
+}
+s.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)pick(g.dataset.id)});
+s.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
+const R=[
+  {id:'you',t:'Your attention',k:'Renews weekly',v:90,bind:true,hum:true,body:'Your judgment of what’s good. Every brief spends it.',where:'Every early build needs your "is this right?"',fix:'30-second clips, one question each'},
+  {id:'testers',t:'Fresh testers',k:'Used up',v:70,hum:true,body:'Once someone has tried it, they’re not fresh.',where:'Testing burns through first-time users fast',fix:'Onboarding pipeline: any visitor becomes a tester'},
+  {id:'tokens',t:'Tokens',k:'Budget',v:40,body:'Agent spend. Runs down until topped up.',where:'Generating many variants',fix:'Cache data, reuse fixes'},
+  {id:'compute',t:'Compute',k:'Capacity',v:15,body:'Limits what runs at once.',where:'Long simulations',fix:'Keep the social layer gated'},
+  {id:'focus',t:'Agent focus',k:'Capacity',v:50,body:'Too many active bets and it thrashes.',where:'A second concept "just to explore"',fix:'Limit to two active concepts'}
+];
+const T=[
+  {id:'studio',p:null,st:'a',t:'Studio',s:'Need: revenue',q:'Make money from products people come back to.',m:'Income per month',kill:'Income within 12 months',r:['you']},
+  {id:'planner',p:'studio',st:'p',t:'Team planner',s:'Parked',q:'Do small teams want a shared planner?',m:'Not measured while parked',kill:'Reopens if the habit app is killed',r:[]},
+  {id:'habit',p:'studio',st:'a',t:'Habit app',s:'Case study: early users',q:'Will early users keep using it, and share it?',m:'Users still active after 4 weeks',kill:'No retained group after 3 releases: park it',r:['you','testers']},
+  {id:'recipe',p:'studio',st:'k',t:'Recipe bot',s:'Killed: no hook',q:'Does a recipe chatbot hold busy cooks?',m:'2 sessions a week vs a target of 4',kill:'Lesson: a feature alone isn’t a hook',r:[]},
+  {id:'hook',p:'habit',st:'a',t:'Hook',s:'Streaks = return?',q:'Do streaks make people come back?',m:'Day-7 return with streaks against without',kill:'No lift over the control group',r:['you','testers']},
+  {id:'onboard',p:'habit',st:'a',t:'Onboarding',s:'Anyone set up in 1 min?',q:'Can any new user get value in a minute? Also frees up testers.',m:'Minutes to first value; share who need no help',kill:'Over 5 minutes after 2 weeks',r:['tokens','compute','focus']},
+  {id:'social',p:'habit',st:'g',t:'Social layer',s:'Gated: retain first',q:'Do friends keep each other going past week 3?',m:'Not measured while gated',kill:'Opens after 3 groups retain',r:['compute']},
+  {id:'test',p:'hook',st:'a',t:'Test 5 users',s:'Testers, you',q:'5 first-time users try the first week.',m:'Days active per tester; who invites a friend',kill:'Time-box: 2 weeks',r:['testers','you']},
+  {id:'first',p:'onboard',st:'a',t:'First-run flow',s:'Tokens, compute',q:'From sign-up to a first win, in one flow.',m:'Hours to build; fixes needed',kill:'Time-box: 1 week',r:['tokens','compute']}
+];
+const col={studio:1,planner:0,habit:1,recipe:2,hook:0,onboard:1,social:2,test:0,first:1};
+const dep=n=>n.p?dep(T.find(x=>x.id===n.p))+1:0;
+const ts=document.getElementById('tree'),fp=document.getElementById('fpanel'),pool=document.getElementById('pool');
+let fsel={type:'r',id:'you'};
+const lit=n=>fsel.type==='r'?n.r.includes(fsel.id):fsel.id===n.id;
+function tdraw(){
+  const W=ts.clientWidth||360,wide=W>=600;let pos={},H,h='';
+  if(wide){const m=6,bw=Math.min(190,(W-2*m)*.28),g=(W-2*m-3*bw)/2,bh=58;
+    T.forEach(n=>{pos[n.id]=[m+col[n.id]*(bw+g),12+dep(n)*100,bw,bh]});H=12+3*100+bh+12;
+    T.filter(n=>n.p).forEach(n=>{const[px,py,pw,ph]=pos[n.p],[cx,cy,cw]=pos[n.id],x1=px+pw/2,x2=cx+cw/2,by=py+ph+21;h+=`<path d="M${x1} ${py+ph}V${by}H${x2}V${cy}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`});
+  }else{const order=['studio','planner','habit','hook','test','onboard','first','social','recipe'],bh=50;
+    order.forEach((id,i)=>{const n=T.find(x=>x.id===id),d=dep(n);pos[id]=[8+d*22,8+i*60,W-16-d*22,bh]});H=8+order.length*60;
+    T.filter(n=>n.p).forEach(n=>{const[px,py]=pos[n.p],[cx,cy,,ch]=pos[n.id];h+=`<path d="M${px+11} ${py+50}V${cy+ch/2}H${cx}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`});}
+  ts.setAttribute('viewBox',`0 0 ${W} ${H}`);ts.style.height=H+'px';
+  h+=T.map(n=>{const[x,y,w,ht]=pos[n.id],on=lit(n),f=n.st==='a'?'color-mix(in srgb,var(--mac) 14%,var(--bg))':n.st==='k'?'var(--bg)':'var(--panel)',sc=on?(fsel.type==='r'&&R.find(r=>r.id===fsel.id).hum?'var(--hum)':'var(--ink)'):n.st==='a'?'var(--mac)':'var(--mute)',cx=wide?x+w/2:x+12,an=wide?'middle':'start';
+    return `<g class="hit${(fsel.type==='n'&&!on)||(fsel.type==='r'&&!on&&n.st!=='a')?' dim':''}" data-n="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect x="${x}" y="${y}" width="${w}" height="${ht}" rx="4" style="fill:${f};stroke:${sc}" stroke-width="${on?2.5:1}" ${n.st==='k'?'stroke-dasharray="5 4"':''}/><text class="nt" x="${cx}" y="${y+ht/2-9}" text-anchor="${an}" dominant-baseline="central">${esc(n.t)}</text><text class="ns" x="${cx}" y="${y+ht/2+11}" text-anchor="${an}" dominant-baseline="central">${esc(n.s)}</text></g>`}).join('');
+  ts.innerHTML=h;
+}
+function pdraw(){
+  pool.innerHTML=R.map(r=>`<button type="button" class="gauge${r.bind?' bind':''}${fsel.type==='r'&&fsel.id===r.id?' on':''}" data-r="${r.id}"><b>${r.t}${r.bind?'<em>Bottleneck</em>':''}</b><small>${r.k}</small><div class="bar"><span style="width:${r.v}%"></span></div></button>`).join('');
+}
+function fshow(){
+  if(fsel.type==='r'){const r=R.find(x=>x.id===fsel.id);
+    fp.innerHTML=`<p class="kind" style="color:${r.hum?'var(--hum)':'var(--mac)'}">Resource · ${r.k.toLowerCase()}${r.bind?' · current bottleneck':''}</p><h2>${r.t}</h2><p>${r.body}</p><dl><dt>Binds when</dt><dd>${r.where}</dd><dt>Fix</dt><dd>${r.fix}</dd></dl>`;}
+  else{const n=T.find(x=>x.id===fsel.id),st={a:'Active',p:'Parked',g:'Gated',k:'Killed'}[n.st];
+    fp.innerHTML=`<p class="kind" style="color:${n.st==='a'?'var(--mac)':'var(--mute)'}">Bet · ${st}</p><h2>${n.t}</h2><p>${n.q}</p><dl><dt>Measure</dt><dd>${n.m}</dd><dt>Kill rule</dt><dd>${n.kill}</dd></dl>`;}
+}
+function frender(){tdraw();pdraw();fshow()}
+pool.addEventListener('click',ev=>{const b=ev.target.closest('.gauge');if(b){fsel={type:'r',id:b.dataset.r};frender();reveal(fp)}});
+ts.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g){fsel=fsel.type==='n'&&fsel.id===g.dataset.n?{type:'r',id:'you'}:{type:'n',id:g.dataset.n};frender();reveal(fp)}});
+ts.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();fsel={type:'n',id:g.dataset.n};frender();reveal(fp)}});
+const ro2=new ResizeObserver(()=>{if(!document.getElementById('factory').hidden)tdraw()});ro2.observe(ts);
+function route(){
+  const f=location.hash==='#factory';
+  document.getElementById('overview').hidden=f;document.getElementById('factory').hidden=!f;
+  if(f)frender();else draw();window.scrollTo(0,0);
+}
+document.getElementById('back').addEventListener('click',()=>{location.hash=''});
+window.addEventListener('hashchange',route);
+const ro=new ResizeObserver(draw);ro.observe(s);
+show('intro');route();
+}
+</script>
+</body>
+</html>
