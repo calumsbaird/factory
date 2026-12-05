@@ -1,11 +1,13 @@
 <p class="crumb"><a href="../">← Inspiration</a></p>
 
-# The Power of Pull
+# The Power of PULL
 
-> John Hagel III, John Seely Brown, Lang Davison (2010)
+> Rob Snyder (2026)
 
-- Push (plans made in advance, pushed out) gives way to pull: access resources and people when the need arises.
-- Attract what you didn't know to look for; shape serendipity.
-- Small moves, smartly made, compound.
+- Growth comes from finding customers who already want what you make, not from pushing a product on people who don't.
+- Customers with PULL pull themselves through your process; pushed customers tend to leave.
+- Find real demand first, then build only what serves it.
 
-**Where it's used:** Agents pull context from files when they need it instead of carrying long briefs; work is pulled by customer demand.
+**Where it's used:** Home: the customer. Problem: [solving the right problem](../../mission/#solve-the-right-problem).
+
+**Read:** <a href="https://www.hachettebookgroup.com/titles/rob-snyder/the-power-of-pull/9781541705951/" rel="noopener"><em>The Power of PULL</em> (Hachette Book Group)</a>

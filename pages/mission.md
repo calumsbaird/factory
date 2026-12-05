@@ -27,7 +27,7 @@ The human in the loop is the least reliable part of the system.
 ### Solve it quickly
 
 - Speed comes from working on the constraint in small batches, not from working harder everywhere ([Theory of constraints](../inspiration/theory-of-constraints/), [Flow](../inspiration/flow/)).
-- Start from one real customer's case and repeat it ([Case-study approach](../inspiration/case-study-factory/)).
+- Treat the work as a [case study factory](../inspiration/case-study-factory/): one repeatable customer success, produced again and again, with effort aimed at the factory's constraint.
 
 ### Find the bottleneck
 
@@ -38,6 +38,24 @@ The human in the loop is the least reliable part of the system.
 
 - Reports arrive incomplete, vague or duplicated, and the easy response is a band-aid.
 - Five whys gets to the process cause, so the same problem doesn't come back ([Five whys](../inspiration/five-whys/)).
+
+## Assumptions
+
+### A1. Every factory is unique
+
+- Each factory is shaped by the problem it solves, its customers and its tools. That's why there's no off-the-shelf answer, and why you have to build your own.
+
+### A2. The constraint can be anywhere
+
+- Owner attention, the coordinator, review, deploys, compute, tokens or customer demand. It moves as each one is fixed.
+
+### A3. AI keeps getting cheaper and better
+
+- Generation stops being the limit; judgment, coordination and demand become it.
+
+### A4. Demand is found, not made
+
+- You can't push customers into wanting something. You find the ones with PULL and build for them ([The Power of PULL](../inspiration/power-of-pull/)).
 
 ## Goals and objectives
 
