@@ -33,11 +33,13 @@ a{color:var(--mac)}
 .prog span{display:block;height:100%;width:0;background:var(--hum);transition:width .2s}
 svg text{font:500 13px Inter,system-ui,sans-serif;fill:var(--ink)}
 svg .nt{font:600 15px Inter,system-ui,sans-serif}
-svg .ns{font:400 11px Inter,system-ui,sans-serif;fill:var(--mute)}
+svg .ns{font:400 12px Inter,system-ui,sans-serif;fill:var(--mute)}
 svg .box{stroke-width:1.2}
 .hit{cursor:pointer;outline:none;transition:opacity .25s}
-.hit:focus-visible .box,.hit:focus-visible .wire{stroke-width:3}
-.hit.dim{opacity:.22}
+.hit:focus-visible{opacity:1}
+.hit:focus-visible .box,.hit:focus-visible .wire{stroke:var(--ink);stroke-width:3}
+.hit:focus-visible text{text-decoration:underline}
+.hit.dim{opacity:.38}
 .hit.on .box{stroke-width:2.6}
 .hit.on .wire{stroke-width:4}
 .essay{padding:max(24px,6vh) 0 30vh}
@@ -73,7 +75,7 @@ nav.site{max-width:1200px;padding-left:max(4vw,16px);padding-right:max(4vw,16px)
 <div class="layout">
   <div class="figcol">
     <div class="fig">
-      <svg id="map" viewBox="0 0 420 172" role="img" aria-label="You, the factory and the customer, joined by five flows. Select a part to jump to its section."></svg>
+      <svg id="map" viewBox="0 0 420 172" role="group" aria-label="You, the factory and the customer, joined by five flows. Select a part to jump to its section."></svg>
     </div>
     <div class="prog" aria-hidden="true"><span id="prog"></span></div>
     <div class="legend">
@@ -187,7 +189,9 @@ function activate(i){
   hits.forEach(h=>{const on=f.includes(h.dataset.id);h.classList.toggle('on',on);h.classList.toggle('dim',f.length>0&&!on)});
 }
 // The active section is the last one whose top has passed 40% of the viewport.
+let lock=0;
 function onScroll(){
+  if(Date.now()<lock)return;
   const y=innerHeight*.4;let i=0;
   secs.forEach((s,j)=>{if(s.getBoundingClientRect().top<y)i=j});
   activate(i);
@@ -195,7 +199,7 @@ function onScroll(){
   prog.style.width=Math.max(0,Math.min(100,(y-e.top)/e.height*100))+'%';
 }
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
-function go(id){const s=secs.find(s=>s.dataset.f.split(' ')[0]===id);if(s)s.scrollIntoView({block:'start'})}
+function go(id){const i=secs.findIndex(s=>s.dataset.f.split(' ')[0]===id);if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
 svg.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)go(g.dataset.id)});
 svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go(g.dataset.id)}});
 }
