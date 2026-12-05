@@ -19,4 +19,4 @@
 | 13 | **The coordinator coordinates.** It briefs, reviews results and merges; workers implement. | A coordinator that builds stops listening and grows its context. | The coordinator's own edits are limited to tracking files and tiny fixes | Coordinator share of tokens |
 | 14 | **Measures fail loudly.** A script that feeds a page exits non-zero on error. | Silent failures show wrong numbers that look right. | No suppressed error output in data pipelines | Pipeline failures caught vs found late |
 
-Next: [Bottlenecks](../bottlenecks/) · [Maturity levels](../levels/)
+Next: [Mission](../mission/) · [Maturity levels](../levels/)

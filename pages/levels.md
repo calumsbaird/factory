@@ -1,22 +1,32 @@
 # Maturity levels
 
-> Where a project sits, from "the owner does everything" to "self-healing". A project is at the highest level whose test it passes, and every level below it.
+> A project is at the highest level whose test it passes.
 
-| Level | Name | What it looks like | Test for being here |
-|---|---|---|---|
-| L0 | Owner does everything | The human writes, tests and ships. Agents answer questions, if at all. | Most changes in the last 2 weeks were authored by the owner. |
-| L1 | Assisted | Agents write code on request; the owner reviews every change, merges and deploys. | Agents author most changes, but the owner touches every merge or deploy. |
-| L2 | Coordinated | One coordinator briefs workers, has fresh agents review, and merges. The owner gives intent only. | In the last week the owner reviewed no PRs, and every ask is logged with an id. |
-| L3 | Measured flow | Ship trains, no owner steps; the three headline measures are published automatically. | The 3 measures update daily without hand edits, and no owner manual steps happened in the last 7 days. |
-| L4 | Self-healing | Failing tests and repeat reports reopen work; five whys change the process; health rules file bugs. | The last 3 regressions were reopened and fixed before the owner noticed, and the repeat-report rate is falling. |
+### L0. Owner does everything
 
-## Moving up
+- The human writes, tests and ships; agents answer questions.
+- **Test:** the owner authored most changes in the last 2 weeks.
+- **To move up:** add a smoke test and a one-command build, so agent changes feel safe.
 
-| From → to | Usually blocked by | First fix |
-|---|---|---|
-| L0 → L1 | No tests, so agent changes feel risky | Add a smoke test and a one-command build |
-| L1 → L2 | The owner is the reviewer | A fresh reviewer agent per change; a coordinator role in CLAUDE.md |
-| L2 → L3 | Manual deploys and permission prompts | Scripted ship train; a batched permission inventory |
-| L3 → L4 | Nothing links failures to tasks | `Fixes: <id>` on every change; scripts that map failures and reports to tasks |
+### L1. Assisted
 
-Next: [Ideas to track](../ideas/) · [Setup prompt](../setup/)
+- Agents write the changes; the owner reviews, merges and deploys each one.
+- **Test:** agents author most changes, but the owner touches every merge or deploy.
+- **To move up:** a fresh reviewer agent per change and a coordinator that merges.
+
+### L2. Coordinated
+
+- One coordinator briefs workers, gets fresh reviews and merges. The owner gives intent only.
+- **Test:** no PRs reviewed by the owner in a week; every ask logged with an id.
+- **To move up:** script the ship train; ask for permissions once, batched.
+
+### L3. Measured flow
+
+- No owner steps; the goal measures publish themselves daily.
+- **Test:** measures update daily without hand edits; no owner manual steps in 7 days.
+- **To move up:** link every failure and report to the task that caused it.
+
+### L4. Self-healing
+
+- Failing tests and repeat reports reopen work; five whys change the process.
+- **Test:** the last 3 regressions were reopened and fixed before the owner noticed.
