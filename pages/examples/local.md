@@ -1,4 +1,4 @@
-<p class="crumb"><a href="../">← Examples</a></p>
+<p class="crumb"><a href="../">← Examples</a> · <strong>TODO:</strong> placeholder, to be rewritten</p>
 
 # Local
 
