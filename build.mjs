@@ -6,8 +6,7 @@ import { marked } from 'marked';
 
 const PAGES = [
   ['mission', 'Mission'], ['inspiration', 'Inspiration'], ['examples', 'Examples'],
-  ['levels', 'Maturity levels'], ['principles', 'Principles'],
-  ['instructions', 'Project instructions'], ['setup', 'Setup prompt'],
+  ['levels', 'Maturity levels'], ['setup', 'Setup prompt'],
 ];
 const OUT = 'dist';
 rmSync(OUT, { recursive: true, force: true });
@@ -36,7 +35,7 @@ function labelTables(html) {
 }
 
 function render(file, cur, title, root, out) {
-  const md = readFileSync(file, 'utf8');
+  const md = readFileSync(file, 'utf8').replace(/^<!--include:(.+?)-->$/m, (m, f) => '```markdown\n' + readFileSync(f.trim(), 'utf8') + '```');
   const h1 = (md.match(/^# (.+)$/m) || [, title])[1];
   title = title || h1;
   const lede = (md.match(/^> (.+)$/m) || [, ''])[1];
@@ -81,6 +80,7 @@ const home = readFileSync('src/home.html', 'utf8')
   .replace('<!--NAV-->', nav('', './'));
 writeFileSync(`${OUT}/index.html`, home);
 writeFileSync(`${OUT}/favicon.svg`, readFileSync('src/favicon.svg'));
+writeFileSync(`${OUT}/factory-setup.md`, readFileSync('prompt/factory-setup.md'));
 
 // Checks: every page built, every nav link resolves.
 const built = readdirSync(OUT);
