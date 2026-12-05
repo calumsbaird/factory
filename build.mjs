@@ -41,7 +41,7 @@ function render(file, cur, title, root, out) {
   let inc = '';
   const md = readFileSync(file, 'utf8').replace(/^<!--include:(.+?)-->$/m, (m, f) => {
     const src = readFileSync(f.trim(), 'utf8');
-    inc = `<div class="mdview"><div class="mdbar" role="group" aria-label="View"><button type="button" class="on" data-v="r" aria-pressed="true">Rendered</button><button type="button" data-v="s" aria-pressed="false">Markdown</button><button type="button" class="mdcopy">Copy</button></div><div class="mdr">${marked.parse(src)}</div><pre class="mds" hidden>${esc(src)}</pre></div>${TOGGLE}`;
+    inc = `<div class="mdview"><div class="mdbar" role="group" aria-label="View"><button type="button" class="on" data-v="r" aria-pressed="true">Rendered</button><button type="button" data-v="s" aria-pressed="false">Markdown</button><button type="button" class="mdcopy" aria-live="polite">Copy</button></div><div class="mdr">${marked.parse(src).replace(/<(\/?)h([1-5])/g, (m, c, n) => `<${c}h${+n + 1}`)}</div><pre class="mds" hidden>${esc(src)}</pre></div>${TOGGLE}`;
     return '<p>INCLUDE-HERE</p>';
   });
   const h1 = (md.match(/^# (.+)$/m) || [, title])[1];

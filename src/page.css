@@ -68,5 +68,5 @@ svg.arch .ft{font-size:12px;font-weight:600;fill:var(--mute);letter-spacing:.04e
 .mdbar button.on{color:var(--ink);border-color:var(--ink)}
 .mdbar .mdcopy{margin-left:auto;background:var(--mac);border-color:var(--mac);color:#fff}
 .mdr{border-left:3px solid var(--line);padding:4px 0 4px 18px}
-.mdr h1{font-size:24px;margin-top:0}
-.mdr h2{font-size:19px;margin:20px 0 6px}
+.mdr h2{font-size:24px;margin-top:0}
+.mdr h3{font-size:19px;margin:20px 0 6px}
