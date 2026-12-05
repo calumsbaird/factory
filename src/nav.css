@@ -1,0 +1,6 @@
+nav.site{display:flex;flex-wrap:wrap;gap:4px 18px;max-width:900px;margin:0 auto;padding:14px max(5vw,16px) 0;font:500 14px/1.4 Inter,system-ui,sans-serif}
+nav.site a{color:var(--mute);text-decoration:none;padding:4px 0}
+nav.site a:hover,nav.site a.cur{color:var(--ink)}
+nav.site a.cur:not(.brand){box-shadow:inset 0 -2px var(--hum)}
+nav.site a.brand{font-weight:600;color:var(--ink);margin-right:auto}
+@media(max-width:600px){nav.site{gap:2px 14px}nav.site a.brand{flex-basis:100%}}
