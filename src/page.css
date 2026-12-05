@@ -28,4 +28,12 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
   .tw td{border:0;padding:2px 0}
   .tw td:first-child{font-size:16px}
   .tw td:not(:first-child)::before{content:attr(data-label) ": ";font-size:13px;font-weight:600;color:var(--mute)}
+  /* Numbered tables (principles): number beside the rule, the rest as small lines. */
+  .tw.num tr{display:grid;grid-template-columns:2em minmax(0,1fr);padding:14px 0}
+  .tw.num td{grid-column:2}
+  .tw.num td:first-child{grid-column:1;grid-row:1 / span 4;font:600 20px/1.2 "Source Serif 4",Georgia,serif;color:var(--hum)}
+  .tw.num td:nth-child(2){font-size:16px;margin-bottom:4px}
+  .tw.num td:nth-child(2)::before{content:none}
+  .tw.num td:nth-child(n+3){font-size:14px;line-height:1.45;color:var(--mute)}
+  .tw.num td:nth-child(n+3)::before{color:var(--ink)}
 }

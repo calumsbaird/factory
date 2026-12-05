@@ -91,16 +91,17 @@ h2.sub{font-size:20px;margin:28px 0 10px}
   <div class="tab" style="background:var(--mac)">Inside the factory</div>
   <h1>One agent, one tree of bets, one shared pool.</h1>
   <p class="lede">The tightest resource lights up the bets that use it.</p>
-  <p class="note">Example: the hometown zombie game. Pool levels are illustrative.</p>
+  <p class="note">Example: a made-up product studio. Pool levels are illustrative.</p>
   <h2 class="sub">Shared pool</h2>
   <div class="pool" id="pool"></div>
   <h2 class="sub">Bet tree</h2>
-  <div class="fig"><svg id="tree" role="img" aria-label="Bet tree for the hometown zombie game"></svg></div>
+  <div class="fig"><svg id="tree" role="img" aria-label="Bet tree for an example product studio"></svg></div>
   <div class="legend">
     <span><i class="sw" style="background:color-mix(in srgb,var(--mac) 14%,var(--bg));border:1px solid var(--mac)"></i>Active</span>
     <span><i class="sw" style="background:var(--panel);border:1px solid var(--mute)"></i>Parked or gated</span>
     <span><i class="sw" style="border:1px dashed var(--mute)"></i>Killed, kept as a lesson</span>
   </div>
+  <p class="note">Case study: a generative zombie game (coming).</p>
   <section class="panel" id="fpanel" aria-live="polite"></section>
   <div class="principles">
     <div><b>Folders</b><span>One per node</span></div>
@@ -168,31 +169,33 @@ function show(id){
   const d=D[id]||D.intro;
   panel.innerHTML=`<p class="kind" style="color:${/human/.test(d.kind)?'var(--hum)':/machine/.test(d.kind)?'var(--mac)':'var(--mute)'}">${d.kind}</p><h2>${d.title}</h2><p>${d.body}</p>${d.watch?`<dl><dt>Watch</dt><dd>${d.watch}</dd></dl>`:''}`;
 }
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function reveal(el){const r=el.getBoundingClientRect();if(r.top>innerHeight-80||r.bottom<0)el.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})}
 function pick(id){
   if(id==='factory'){location.hash='factory';return}
-  sel=sel===id?null:id;show(sel||'intro');draw();
+  sel=sel===id?null:id;show(sel||'intro');draw();if(sel)reveal(panel);
 }
 s.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)pick(g.dataset.id)});
 s.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
 const R=[
-  {id:'you',t:'Your attention',k:'Renews weekly',v:90,bind:true,hum:true,body:'Your judgment of fun. Every brief spends it.',where:'Every early build needs your "is this fun?"',fix:'30-second clips, one question each'},
-  {id:'testers',t:'Fresh playtesters',k:'Used up',v:70,hum:true,body:'Once someone has played, they’re not fresh.',where:'Testing burns through one town fast',fix:'Map pipeline: any town becomes a test town'},
-  {id:'tokens',t:'Tokens',k:'Budget',v:40,body:'Agent spend. Runs down until topped up.',where:'Generating many towns',fix:'Cache map data, reuse fixes'},
-  {id:'compute',t:'Compute',k:'Capacity',v:15,body:'Limits what runs at once.',where:'Long economy simulations',fix:'Keep the economy layer gated'},
+  {id:'you',t:'Your attention',k:'Renews weekly',v:90,bind:true,hum:true,body:'Your judgment of what’s good. Every brief spends it.',where:'Every early build needs your "is this right?"',fix:'30-second clips, one question each'},
+  {id:'testers',t:'Fresh testers',k:'Used up',v:70,hum:true,body:'Once someone has tried it, they’re not fresh.',where:'Testing burns through first-time users fast',fix:'Onboarding pipeline: any visitor becomes a tester'},
+  {id:'tokens',t:'Tokens',k:'Budget',v:40,body:'Agent spend. Runs down until topped up.',where:'Generating many variants',fix:'Cache data, reuse fixes'},
+  {id:'compute',t:'Compute',k:'Capacity',v:15,body:'Limits what runs at once.',where:'Long simulations',fix:'Keep the social layer gated'},
   {id:'focus',t:'Agent focus',k:'Capacity',v:50,body:'Too many active bets and it thrashes.',where:'A second concept "just to explore"',fix:'Limit to two active concepts'}
 ];
 const T=[
-  {id:'studio',p:null,st:'a',t:'Studio',s:'Need: money',q:'Make money. Portfolio is a floor, impact a filter.',m:'Income per month',kill:'Income within 12 months',r:['you']},
-  {id:'coop',p:'studio',st:'p',t:'Co-op horror',s:'Parked',q:'Do friend groups want short co-op horror?',m:'Not measured while parked',kill:'Reopens if hometown zombies is killed',r:[]},
-  {id:'zombies',p:'studio',st:'a',t:'Hometown zombies',s:'Case study: locals',q:'Will locals play, and send it to a neighbour?',m:'Case studies per town',kill:'No case study after 3 towns: park it',r:['you','testers']},
-  {id:'puzzle',p:'studio',st:'k',t:'Commuter puzzle',s:'Killed: no hook',q:'Does a rotating-tile puzzle hold commuters?',m:'3-minute sessions vs a 4-minute target',kill:'Lesson: a mechanic alone isn’t a hook',r:[]},
-  {id:'hook',p:'zombies',st:'a',t:'Hook',s:'Real places = fun?',q:'Is recognising real places the fun?',m:'Locals’ replay rate against outsiders’',kill:'Locals don’t replay more than outsiders',r:['you','testers']},
-  {id:'pipeline',p:'zombies',st:'a',t:'Map pipeline',s:'Any town in 1 hr?',q:'Any town playable in an hour? Also frees up playtesters.',m:'Hours per town; share playable without fixes',kill:'Over 4 hours per town after 2 weeks',r:['tokens','compute','focus']},
-  {id:'economy',p:'zombies',st:'g',t:'Economy layer',s:'Gated: replicate first',q:'Does rebuilding the town’s economy keep players past day 3?',m:'Not measured while gated',kill:'Opens after 3 towns replicate',r:['compute']},
-  {id:'test',p:'hook',st:'a',t:'Test 5 locals',s:'Playtesters, you',q:'5 first-time locals play the supermarket run.',m:'Sessions per tester; share who send it on',kill:'Time-box: 2 weeks',r:['testers','you']},
-  {id:'town',p:'pipeline',st:'a',t:'Your town playable',s:'Tokens, compute',q:'Your hometown from map data, one route playable.',m:'Hours to playable; fixes needed',kill:'Time-box: 1 week',r:['tokens','compute']}
+  {id:'studio',p:null,st:'a',t:'Studio',s:'Need: revenue',q:'Make money from products people come back to.',m:'Income per month',kill:'Income within 12 months',r:['you']},
+  {id:'planner',p:'studio',st:'p',t:'Team planner',s:'Parked',q:'Do small teams want a shared planner?',m:'Not measured while parked',kill:'Reopens if the habit app is killed',r:[]},
+  {id:'habit',p:'studio',st:'a',t:'Habit app',s:'Case study: early users',q:'Will early users keep using it, and share it?',m:'Users still active after 4 weeks',kill:'No retained group after 3 releases: park it',r:['you','testers']},
+  {id:'recipe',p:'studio',st:'k',t:'Recipe bot',s:'Killed: no hook',q:'Does a recipe chatbot hold busy cooks?',m:'2 sessions a week vs a target of 4',kill:'Lesson: a feature alone isn’t a hook',r:[]},
+  {id:'hook',p:'habit',st:'a',t:'Hook',s:'Streaks = return?',q:'Do streaks make people come back?',m:'Day-7 return with streaks against without',kill:'No lift over the control group',r:['you','testers']},
+  {id:'onboard',p:'habit',st:'a',t:'Onboarding',s:'Anyone set up in 1 min?',q:'Can any new user get value in a minute? Also frees up testers.',m:'Minutes to first value; share who need no help',kill:'Over 5 minutes after 2 weeks',r:['tokens','compute','focus']},
+  {id:'social',p:'habit',st:'g',t:'Social layer',s:'Gated: retain first',q:'Do friends keep each other going past week 3?',m:'Not measured while gated',kill:'Opens after 3 groups retain',r:['compute']},
+  {id:'test',p:'hook',st:'a',t:'Test 5 users',s:'Testers, you',q:'5 first-time users try the first week.',m:'Days active per tester; who invites a friend',kill:'Time-box: 2 weeks',r:['testers','you']},
+  {id:'first',p:'onboard',st:'a',t:'First-run flow',s:'Tokens, compute',q:'From sign-up to a first win, in one flow.',m:'Hours to build; fixes needed',kill:'Time-box: 1 week',r:['tokens','compute']}
 ];
-const col={studio:1,coop:0,zombies:1,puzzle:2,hook:0,pipeline:1,economy:2,test:0,town:1};
+const col={studio:1,planner:0,habit:1,recipe:2,hook:0,onboard:1,social:2,test:0,first:1};
 const dep=n=>n.p?dep(T.find(x=>x.id===n.p))+1:0;
 const ts=document.getElementById('tree'),fp=document.getElementById('fpanel'),pool=document.getElementById('pool');
 let fsel={type:'r',id:'you'};
@@ -202,7 +205,7 @@ function tdraw(){
   if(wide){const m=6,bw=Math.min(190,(W-2*m)*.28),g=(W-2*m-3*bw)/2,bh=58;
     T.forEach(n=>{pos[n.id]=[m+col[n.id]*(bw+g),12+dep(n)*100,bw,bh]});H=12+3*100+bh+12;
     T.filter(n=>n.p).forEach(n=>{const[px,py,pw,ph]=pos[n.p],[cx,cy,cw]=pos[n.id],x1=px+pw/2,x2=cx+cw/2,by=py+ph+21;h+=`<path d="M${x1} ${py+ph}V${by}H${x2}V${cy}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`});
-  }else{const order=['studio','coop','zombies','hook','test','pipeline','town','economy','puzzle'],bh=50;
+  }else{const order=['studio','planner','habit','hook','test','onboard','first','social','recipe'],bh=50;
     order.forEach((id,i)=>{const n=T.find(x=>x.id===id),d=dep(n);pos[id]=[8+d*22,8+i*60,W-16-d*22,bh]});H=8+order.length*60;
     T.filter(n=>n.p).forEach(n=>{const[px,py]=pos[n.p],[cx,cy,,ch]=pos[n.id];h+=`<path d="M${px+11} ${py+50}V${cy+ch/2}H${cx}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`});}
   ts.setAttribute('viewBox',`0 0 ${W} ${H}`);ts.style.height=H+'px';
@@ -220,9 +223,9 @@ function fshow(){
     fp.innerHTML=`<p class="kind" style="color:${n.st==='a'?'var(--mac)':'var(--mute)'}">Bet · ${st}</p><h2>${n.t}</h2><p>${n.q}</p><dl><dt>Measure</dt><dd>${n.m}</dd><dt>Kill rule</dt><dd>${n.kill}</dd></dl>`;}
 }
 function frender(){tdraw();pdraw();fshow()}
-pool.addEventListener('click',ev=>{const b=ev.target.closest('.gauge');if(b){fsel={type:'r',id:b.dataset.r};frender()}});
-ts.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g){fsel=fsel.type==='n'&&fsel.id===g.dataset.n?{type:'r',id:'you'}:{type:'n',id:g.dataset.n};frender()}});
-ts.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();fsel={type:'n',id:g.dataset.n};frender()}});
+pool.addEventListener('click',ev=>{const b=ev.target.closest('.gauge');if(b){fsel={type:'r',id:b.dataset.r};frender();reveal(fp)}});
+ts.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g){fsel=fsel.type==='n'&&fsel.id===g.dataset.n?{type:'r',id:'you'}:{type:'n',id:g.dataset.n};frender();reveal(fp)}});
+ts.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();fsel={type:'n',id:g.dataset.n};frender();reveal(fp)}});
 const ro2=new ResizeObserver(()=>{if(!document.getElementById('factory').hidden)tdraw()});ro2.observe(ts);
 function route(){
   const f=location.hash==='#factory';

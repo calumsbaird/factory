@@ -24,12 +24,12 @@ const COPY = `<script>document.querySelectorAll('pre').forEach(p=>{const b=docum
 // Tables: give each cell its column header as data-label so narrow screens can stack rows.
 function labelTables(html) {
   return html.replace(/<table>([\s\S]*?)<\/table>/g, (t, inner) => {
-    const heads = [...inner.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map(m => m[1].replace(/<[^>]+>/g, ''));
+    const heads = [...inner.matchAll(/<th(?:\s[^>]*)?>([\s\S]*?)<\/th>/g)].map(m => m[1].replace(/<[^>]+>/g, ''));
     const body = inner.replace(/<tr>([\s\S]*?)<\/tr>/g, (r, cells) => {
       let i = 0;
       return '<tr>' + cells.replace(/<td([^>]*)>/g, (m, a) => `<td${a} data-label="${esc(heads[i++] || '')}">`) + '</tr>';
     });
-    return `<div class="tw"><table>${body}</table></div>`;
+    return `<div class="tw${heads[0] === '#' ? ' num' : ''}"><table>${body}</table></div>`;
   });
 }
 
