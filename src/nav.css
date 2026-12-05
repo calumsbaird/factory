@@ -15,3 +15,5 @@ footer.site>div{border-top:1px solid var(--line);padding-top:20px;display:flex;f
 footer.site a{color:var(--mute);text-decoration:none}
 footer.site a:hover{color:var(--ink)}
 footer.site .gh{display:inline-flex;align-items:center;gap:6px}
+nav.site .tools a,nav.site .theme{min-width:32px;min-height:32px;align-items:center;justify-content:center}
+nav.site .theme:focus-visible,nav.site .tools a:focus-visible,.seg button:focus-visible,.mdcopy:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
