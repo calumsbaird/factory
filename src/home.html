@@ -4,237 +4,204 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The factory model</title>
-<meta name="description" content="A map of building with AI agents: you run the factory that builds the product, and human attention is the bottleneck.">
+<meta name="description" content="You don't build the product. You run the factory that builds it, and human attention is the bottleneck.">
 <link rel="canonical" href="https://factory.csbaird.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <style>
-/* The factory model map. Standalone on purpose: it is an interactive figure,
-   not a Markdown page; build.mjs only injects the site nav. */
+/* Home: a short essay beside a sticky diagram. Scrolling highlights the part of the
+   diagram each section is about; tapping the diagram jumps to its section. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#55606a,#9aabb5);--hum:light-dark(#e3120b,#ff5a4f);--mac:light-dark(#2e6f8e,#6fb3d4);--panel:light-dark(#e3ecf0,#1a2a32);--line:light-dark(#c9d5db,#2c3e48)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:900px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
-.home{display:inline-block;font-size:14px;color:var(--mute);text-decoration:none;margin-bottom:20px}
-.home:hover{color:var(--ink)}
-h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,5vw,46px);text-wrap:balance}
-h2{font-size:24px}
-.lede{font-size:17px;max-width:60ch;margin:12px 0 0;color:var(--mute)}
-.tab{display:inline-block;background:var(--hum);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;margin-bottom:14px}
-.fig{position:relative;margin-top:24px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
-.fig svg{display:block;width:100%}
-svg text{font:500 13px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-svg .nt{font:600 15px Inter,system-ui,sans-serif;stroke:none}
-svg .ns{font:400 12px Inter,system-ui,sans-serif;fill:var(--mute);stroke:none}
-.hit{cursor:pointer;outline:none}
-.hit:focus-visible .box,.hit:focus-visible .wire{stroke-width:3}
-.dim{opacity:.28;transition:opacity .2s}
-.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;color:var(--mute);padding:10px 0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px);text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(22px,2.4vw,26px);margin-bottom:8px}
+a{color:var(--mac)}
+.top{max-width:1200px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 0}
+.lede{font-size:18px;color:var(--mute);max-width:56ch;margin:12px 0 0}
+.layout{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(24px,4vw,56px)}
+.figcol{position:sticky;top:0;align-self:start;padding-top:max(24px,6vh)}
+.fig svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:8px}
-.legend i{display:inline-block;width:32px;height:0}
-.panel{background:var(--panel);padding:20px clamp(16px,3vw,28px);margin-top:16px;min-height:120px}
-.kind{font-size:13px;font-weight:600;margin:0 0 4px}
-.panel p{margin:8px 0 0;max-width:62ch}
-.panel dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:14px 0 0}
-.panel dt{font-weight:600;font-size:14px}
-.panel dd{margin:0;font-size:15px}
-.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:16px 24px;margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
-.principles b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:19px;font-weight:600;line-height:1.2}
-.principles span{font-size:14px;color:var(--mute)}
-button.back{font:inherit;font-size:15px;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer;margin-bottom:20px}
-button.back:focus-visible{outline:2px solid var(--mac);outline-offset:2px}
-[hidden]{display:none!important}
-h2.sub{font-size:20px;margin:28px 0 10px}
-.legend i.sw{width:14px;height:14px}
-.pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
-.gauge{font:inherit;text-align:left;background:var(--panel);color:var(--ink);border:1px solid transparent;padding:10px 12px;min-height:44px;cursor:pointer}
-.gauge:focus-visible{outline:2px solid var(--mac);outline-offset:2px}
-.gauge.on{border-color:var(--ink)}
-.gauge b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:14px;font-weight:600}
-.gauge small{display:block;font-size:13px;color:var(--mute)}
-.bar{height:6px;background:var(--line);margin-top:8px}
-.bar span{display:block;height:100%;background:var(--mac)}
-.gauge.bind .bar span{background:var(--hum)}
-.gauge.bind b em{font-style:normal;color:var(--hum);font-size:13px}
-.note{font-size:13px;color:var(--mute);margin:10px 0 0}
-@media(max-width:600px){.panel dl{grid-template-columns:minmax(0,1fr)}.panel dd{margin-bottom:6px}}
-@media(prefers-reduced-motion:reduce){.dim{transition:none}}
+.legend i{display:inline-block;width:28px;height:0}
+.prog{height:3px;background:var(--line);margin-top:10px}
+.prog span{display:block;height:100%;width:0;background:var(--hum);transition:width .2s}
+svg text{font:500 13px Inter,system-ui,sans-serif;fill:var(--ink)}
+svg .nt{font:600 15px Inter,system-ui,sans-serif}
+svg .ns{font:400 12px Inter,system-ui,sans-serif;fill:var(--mute)}
+svg .box{stroke-width:1.2}
+.hit{cursor:pointer;outline:none;transition:opacity .25s}
+.hit:focus-visible{opacity:1}
+.hit:focus-visible .box,.hit:focus-visible .wire{stroke:var(--ink);stroke-width:3}
+.hit:focus-visible text{text-decoration:underline}
+.hit.dim{opacity:.38}
+.hit.on .box{stroke-width:2.6}
+.hit.on .wire{stroke-width:4}
+.essay{padding:max(24px,6vh) 0 30vh}
+.essay section{padding:20px 0 20px 18px;border-left:3px solid transparent;margin-bottom:12vh;scroll-margin-top:20vh;transition:border-color .25s}
+.essay section.on{border-left-color:var(--ink)}
+.essay section:last-child{margin-bottom:0}
+.essay p{margin:0 0 10px;max-width:60ch}
+.kind{font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin:0 0 6px;color:var(--mac)}
+.kind.h{color:var(--hum)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
+.cards a{display:block;padding:12px 14px;background:var(--panel);border-left:3px solid var(--mac);text-decoration:none;color:var(--ink)}
+.cards a:hover{border-left-color:var(--hum)}
+.cards b{display:block;font-weight:600}
+.cards span{display:block;font-size:14px;color:var(--mute);line-height:1.45}
+@media(max-width:820px){
+  .layout{display:block}
+  .figcol{padding-top:8px;top:0;z-index:2;background:var(--bg);padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .legend{display:none}
+  .essay{padding-top:4vh;padding-bottom:20vh}
+  .essay section{margin-bottom:12vh;scroll-margin-top:calc(min(42vw,190px) + 24px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hit,.essay section,.prog span{transition:none}}
 <!--NAVCSS-->
+nav.site{max-width:1200px;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 </style>
 </head>
 <body>
-<!--NAV--><main class="wrap" id="overview">
-  <div class="tab">The factory model</div>
+<!--NAV-->
+<header class="top">
   <h1>You don't build the product. You run the factory that builds it.</h1>
-  <p class="lede">Thin red lines run on human attention. That’s the bottleneck.</p>
-  <div class="fig"><svg id="map" role="img" aria-label="You, the factory and customer connected by five flows"></svg></div>
-  <div class="legend">
-    <span><i style="border-top:1.5px dashed var(--hum)"></i>Human bandwidth (scarce)</span>
-    <span><i style="border-top:5px solid var(--mac)"></i>Machine (scalable)</span>
+  <p class="lede">Three boxes and five flows. The red ones run on human attention, and that's the bottleneck.</p>
+</header>
+<div class="layout">
+  <div class="figcol">
+    <div class="fig">
+      <svg id="map" viewBox="0 0 420 172" role="group" aria-label="You, the factory and the customer, joined by five flows. Select a part to jump to its section."></svg>
+    </div>
+    <div class="prog" aria-hidden="true"><span id="prog"></span></div>
+    <div class="legend">
+      <span><i style="border-top:1.5px dashed var(--hum)"></i>Human attention (scarce)</span>
+      <span><i style="border-top:4px solid var(--mac)"></i>Machine (scales)</span>
+      <span><i style="border-top:1.5px dashed var(--mute)"></i>Outside your control</span>
+    </div>
   </div>
-  <section class="panel" id="panel" aria-live="polite"></section>
-  <div class="principles">
-    <div><b>Attention is the bottleneck</b><span>Not generation</span></div>
-    <div><b>Intent over spec</b><span>Need, goals, objectives</span></div>
-    <div><b>Briefs compress</b><span>Picture first, words on tap</span></div>
-    <div><b>Converge, don't perfect</b><span>Every loop tightens</span></div>
-  </div>
-</main>
 
-<main class="wrap" id="factory" hidden>
-  <button class="back" id="back" type="button">← Back to the map</button>
-  <div class="tab" style="background:var(--mac)">Inside the factory</div>
-  <h1>One agent, one tree of bets, one shared pool.</h1>
-  <p class="lede">The tightest resource lights up the bets that use it.</p>
-  <p class="note">Example: a made-up product studio. Pool levels are illustrative.</p>
-  <h2 class="sub">Shared pool</h2>
-  <div class="pool" id="pool"></div>
-  <h2 class="sub">Bet tree</h2>
-  <div class="fig"><svg id="tree" role="img" aria-label="Bet tree for an example product studio"></svg></div>
-  <div class="legend">
-    <span><i class="sw" style="background:color-mix(in srgb,var(--mac) 14%,var(--bg));border:1px solid var(--mac)"></i>Active</span>
-    <span><i class="sw" style="background:var(--panel);border:1px solid var(--mute)"></i>Parked or gated</span>
-    <span><i class="sw" style="border:1px dashed var(--mute)"></i>Killed, kept as a lesson</span>
-  </div>
-  <section class="panel" id="fpanel" aria-live="polite"></section>
-  <div class="principles">
-    <div><b>Folders</b><span>One per node</span></div>
-    <div><b>Git</b><span>One branch per leaf</span></div>
-    <div><b>Libraries</b><span>Outlive their bets</span></div>
-    <div><b>Time</b><span>Every bet time-boxed</span></div>
-    <div><b>Long builds</b><span>Start it, hand back. Parent stays lean</span></div>
-  </div>
-</main>
+  <article class="essay" id="essay">
+    <section data-f="">
+      <p class="kind">The model</p>
+      <h2>Three boxes, five flows</h2>
+      <p>AI can now read, write and check far more than any one person. The work that's left for the human is deciding what's worth doing, and talking to the people it's for.</p>
+      <p>So stop thinking of yourself as the builder. You run a factory: you put intent in, the factory turns it into product, and customers tell you whether it mattered. Scroll on, or tap any part of the diagram.</p>
+    </section>
+
+    <section data-f="operator">
+      <p class="kind h">Actor · human</p>
+      <h2>You</h2>
+      <p>A mushy human: limited attention, a rambling mind, and the usual biases. You hold the need, the goals and the decisions only you can make.</p>
+      <p>Everything else is the factory's job. Every minute you spend reading status or running commands is a minute not spent on the two things only you can do. <a href="mission/#mushy-humans">Mission: mushy humans</a>.</p>
+    </section>
+
+    <section data-f="intent">
+      <p class="kind h">Flow · scarce</p>
+      <h2>Intent</h2>
+      <p>Needs, goals, decisions and corrections, in as few words as you can manage. Each ask is logged the moment it arrives, so nothing gets lost in a chat and nothing has to be said twice.</p>
+      <p>The test of good intent: could an agent tell, without asking you, whether the result met it? <a href="mission/#solve-the-right-problem">Mission: solve the right problem</a>.</p>
+    </section>
+
+    <section data-f="factory">
+      <p class="kind">The machine</p>
+      <h2>The factory</h2>
+      <p>A coordinator turns intent into small, briefed tasks; agents build them; a pipeline tests, reviews with fresh eyes, and ships. It never waits on you: it decides, logs why, and carries on.</p>
+      <p>How it's wired depends on where it runs. See the <a href="examples/">Examples</a>.</p>
+    </section>
+
+    <section data-f="briefs">
+      <p class="kind h">Flow · scarce</p>
+      <h2>Briefs back to you</h2>
+      <p>Results, not status. What shipped, what's stuck, and at most one question, batched. Reading is attention too, so the factory compresses hard.</p>
+    </section>
+
+    <section data-f="product">
+      <p class="kind">Flow · scales</p>
+      <h2>Product</h2>
+      <p>Small releases, often. Each one is instrumented, so every use produces data about what works and how long it took to get there.</p>
+    </section>
+
+    <section data-f="customer">
+      <p class="kind">Actor · outside your control</p>
+      <h2>The customer</h2>
+      <p>The only judge of whether the work mattered. What they ask for isn't always what they need, and what they say they'll do isn't what they do. <a href="inspiration/mom-test/">The Mom Test</a>.</p>
+    </section>
+
+    <section data-f="feedback">
+      <p class="kind">Flow · scales</p>
+      <h2>Feedback</h2>
+      <p>Usage, crashes and bug reports. They arrive messy and incomplete; the factory groups them, reopens the work they point to, and asks why five times before it patches anything. <a href="mission/#messy-bug-reports">Mission: messy bug reports</a>.</p>
+    </section>
+
+    <section data-f="talk">
+      <p class="kind h">Flow · scarce</p>
+      <h2>Conversations</h2>
+      <p>The one flow worth spending yourself on. Talk to customers about their lives and what they did last week, not about your idea. This is where the next intent comes from. <a href="inspiration/case-study-factory/">Case-study approach</a>.</p>
+    </section>
+
+    <section data-f="operator intent briefs talk">
+      <p class="kind h">The constraint</p>
+      <h2>The red lines are the bottleneck</h2>
+      <p>The machine flows scale with money and compute. The red ones don't: they all run through one person. So the factory spends your attention like the scarcest resource it has, and measures where work waits, because the bottleneck moves. <a href="inspiration/theory-of-constraints/">Theory of constraints</a>.</p>
+    </section>
+
+    <section data-f="">
+      <p class="kind">Read on</p>
+      <h2>Where next</h2>
+      <div class="cards">
+        <a href="mission/"><b>Mission</b><span>The need, the problems, goals and measures.</span></a>
+        <a href="inspiration/"><b>Inspiration</b><span>The ideas the design is built from.</span></a>
+        <a href="examples/"><b>Examples</b><span>Ways to wire up a real factory.</span></a>
+        <a href="levels/"><b>Maturity levels</b><span>Where a project sits today.</span></a>
+      </div>
+    </section>
+  </article>
+</div>
 
 <script>
 {
-const D={
-  intro:{kind:'Overview',title:'Tap a line or a box',body:'Each one opens a short summary here.'},
-  operator:{kind:'Actor · human',title:'You, the owner',body:'A mushy human holding the need, goals and objectives. See the <a href="mission/">Mission</a>.',watch:'Time spent on briefs vs customers'},
-  customer:{kind:'Actor · outside our control',title:'Customer',body:'What they ask for isn’t always what they need.',watch:'Do they come back?'},
-  intent:{kind:'Flow · scarce',title:'Intent',body:'Ideas, decisions and corrections. Light enough to rebuild from.',watch:'Ideas not yet sharpened into objectives'},
-  briefs:{kind:'Flow · scarce',title:'Briefs',body:'Selectively compressed: what changed, what’s stuck, what needs you.',watch:'Unanswered questions, and their age'},
-  talk:{kind:'Flow · scarce',title:'Conversations',body:'Interviews, support, watching people play. Empathy is the key skill.',watch:'Days since the last one'},
-  product:{kind:'Flow · scalable',title:'Product',body:'Features and releases, instrumented so every use produces feedback.',watch:'Days from intent to a customer'},
-  feedback:{kind:'Flow · scalable',title:'Feedback',body:'Usage, analytics and tickets. The factory distils it into briefs.',watch:'Releases not yet measured'}
-};
+const svg=document.getElementById('map'),secs=[...document.querySelectorAll('#essay section')],prog=document.getElementById('prog');
+// Boxes [x,y,w,h], kind: h human, m machine, c outside control.
+const N=[{id:'operator',t:'You',s:'the owner',k:'h',b:[4,72,120,64]},{id:'factory',t:'Factory',s:'coordinator · agents',k:'m',b:[150,72,120,64]},{id:'customer',t:'Customer',s:'uses it, reports',k:'c',b:[296,72,120,64]}];
 const E=[
-  {id:'intent',k:'h',a:'operator',b:'factory'},
-  {id:'briefs',k:'h',a:'factory',b:'operator'},
-  {id:'product',k:'m',a:'factory',b:'customer'},
-  {id:'feedback',k:'m',a:'customer',b:'factory'},
-  {id:'talk',k:'h',a:'operator',b:'customer'}
+  {id:'intent',k:'h',d:'M124 92H145',l:[137,62],t:'Intent'},
+  {id:'briefs',k:'h',d:'M150 116H129',l:[137,156],t:'Briefs'},
+  {id:'product',k:'m',d:'M270 92H291',l:[283,62],t:'Product'},
+  {id:'feedback',k:'m',d:'M296 116H275',l:[283,156],t:'Feedback'},
+  {id:'talk',k:'h',d:'M64 72V30H356V69',l:[210,22],t:'Conversations'}
 ];
-const N=[{id:'operator',t:'You',s:'The owner, a mushy human',k:'h'},{id:'factory',t:'Factory',s:'Tap to go inside',k:'m'},{id:'customer',t:'Customer',s:'Outside our control',k:'c'}];
-const s=document.getElementById('map'),panel=document.getElementById('panel');
-let sel=null;
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function layout(W){
-  if(W>=560){
-    const m=8,bw=Math.min(180,(W-2*m)*.24),g=(W-2*m-3*bw)/2,by=96,bh=72,H=by+bh+52;
-    const x=[m,m+bw+g,m+2*(bw+g)],c=x.map(v=>v+bw/2),y1=by+24,y2=by+bh-24,gm=i=>x[i]+bw+g/2;
-    return{H,box:{operator:[x[0],by,bw,bh],factory:[x[1],by,bw,bh],customer:[x[2],by,bw,bh]},
-      e:{intent:{d:`M${x[0]+bw} ${y1}H${x[1]-4}`,l:[gm(0),by-12,'middle']},
-         briefs:{d:`M${x[1]} ${y2}H${x[0]+bw+4}`,l:[gm(0),by+bh+22,'middle']},
-         product:{d:`M${x[1]+bw} ${y1}H${x[2]-4}`,l:[gm(1),by-12,'middle']},
-         feedback:{d:`M${x[2]} ${y2}H${x[1]+bw+4}`,l:[gm(1),by+bh+22,'middle']},
-         talk:{d:`M${c[0]} ${by-4}V44H${c[2]}V${by-4}`,l:[W/2,28,'middle']}}};
-  }
-  const bw=Math.min(190,W*.5),cx=W*.42,bh=60,ys=[16,156,296],H=ys[2]+bh+16,L=cx-bw/2,R=cx+bw/2,rx=W-14;
-  return{H,box:{operator:[L,ys[0],bw,bh],factory:[L,ys[1],bw,bh],customer:[L,ys[2],bw,bh]},
-    e:{intent:{d:`M${cx-22} ${ys[0]+bh}V${ys[1]-4}`,l:[cx-30,(ys[0]+bh+ys[1])/2,'end']},
-       briefs:{d:`M${cx+22} ${ys[1]}V${ys[0]+bh+4}`,l:[cx+30,(ys[0]+bh+ys[1])/2,'start']},
-       product:{d:`M${cx-22} ${ys[1]+bh}V${ys[2]-4}`,l:[cx-30,(ys[1]+bh+ys[2])/2,'end']},
-       feedback:{d:`M${cx+22} ${ys[2]}V${ys[1]+bh+4}`,l:[cx+30,(ys[1]+bh+ys[2])/2,'start']},
-       talk:{d:`M${R+4} ${ys[0]+bh/2}H${rx}V${ys[2]+bh/2}H${R+4}`,l:[(R+rx)/2,ys[1]+bh/2,'middle']}}};
+const col=k=>k==='h'?'var(--hum)':'var(--mac)';
+svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--hum)"/></marker><marker id="am" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--mac)"/></marker></defs>`+
+  E.map(e=>`<g class="hit" data-id="${e.id}" tabindex="0" role="button" aria-label="${e.t}"><path d="${e.d}" fill="none" stroke="transparent" stroke-width="20"/><path class="wire" d="${e.d}" fill="none" stroke="${col(e.k)}" stroke-width="${e.k==='h'?1.6:3.5}" ${e.k==='h'?'stroke-dasharray="5 4"':''} marker-end="url(#a${e.k})"/><text x="${e.l[0]}" y="${e.l[1]}" text-anchor="middle" dominant-baseline="central">${e.t}</text></g>`).join('')+
+  N.map(n=>{const[x,y,w,h]=n.b;const f=n.k==='m'?'var(--panel)':'var(--bg)',st=n.k==='h'?'var(--hum)':n.k==='m'?'var(--mac)':'var(--mute)';
+    return `<g class="hit" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.t}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${f}" stroke="${st}" ${n.k==='c'?'stroke-dasharray="5 4"':''}/><text class="nt" x="${x+w/2}" y="${y+h/2-8}" text-anchor="middle" dominant-baseline="central">${n.t}</text><text class="ns" x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" dominant-baseline="central">${n.s}</text></g>`}).join('');
+const hits=[...svg.querySelectorAll('.hit')];
+let cur=-1;
+function activate(i){
+  if(i===cur)return;cur=i;
+  const f=(secs[i]?.dataset.f||'').split(' ').filter(Boolean);
+  secs.forEach((s,j)=>s.classList.toggle('on',j===i));
+  hits.forEach(h=>{const on=f.includes(h.dataset.id);h.classList.toggle('on',on);h.classList.toggle('dim',f.length>0&&!on)});
 }
-function draw(){
-  const W=s.clientWidth||360,G=layout(W);
-  s.setAttribute('viewBox',`0 0 ${W} ${G.H}`);s.style.height=G.H+'px';
-  const on=id=>!sel||sel===id||(E.find(e=>e.id===sel)&&[E.find(e=>e.id===sel).a,E.find(e=>e.id===sel).b].includes(id));
-  let h=`<defs>${['h','m'].map(k=>`<marker id="a${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${k==='m'?3.4:7}" markerHeight="${k==='m'?3.4:7}" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" style="fill:var(--${k==='h'?'hum':'mac'})"/></marker>`).join('')}</defs>`;
-  h+=E.map(e=>{const g=G.e[e.id],c=e.k==='h'?'var(--hum)':'var(--mac)',w=e.k==='h'?1.5:5,da=e.k==='h'?'5 4':'none',st=e.id==='talk'?` marker-start="url(#a${e.k})"`:'',lbl=D[e.id].title;
-    return `<g class="hit${on(e.id)?'':' dim'}" data-id="${e.id}" tabindex="0" role="button" aria-label="${esc(lbl)}"><path d="${g.d}" fill="none" stroke="transparent" stroke-width="24"/><path class="wire" d="${g.d}" fill="none" style="stroke:${c}" stroke-width="${sel===e.id?w+1.5:w}" stroke-dasharray="${da}" marker-end="url(#a${e.k})"${st}/><text x="${g.l[0]}" y="${g.l[1]}" text-anchor="${g.l[2]}" dominant-baseline="central">${esc(lbl)}</text></g>`}).join('');
-  h+=N.map(n=>{const[x,y,w,ht]=G.box[n.id],f=n.k==='h'?'color-mix(in srgb,var(--hum) 10%,var(--bg))':n.k==='m'?'color-mix(in srgb,var(--mac) 14%,var(--bg))':'var(--bg)',st=n.k==='h'?'var(--hum)':n.k==='m'?'var(--mac)':'var(--mute)';
-    return `<g class="hit${on(n.id)?'':' dim'}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${ht}" rx="4" style="fill:${f};stroke:${st}" stroke-width="${sel===n.id?2.5:1}" ${n.k==='c'?'stroke-dasharray="5 4"':''}/><text class="nt" x="${x+w/2}" y="${y+ht/2-9}" text-anchor="middle" dominant-baseline="central">${n.t}</text><text class="ns" x="${x+w/2}" y="${y+ht/2+11}" text-anchor="middle" dominant-baseline="central">${n.s}</text></g>`}).join('');
-  s.innerHTML=h;
+// The active section is the last one whose top has passed 40% of the viewport.
+let lock=0;
+function onScroll(){
+  if(Date.now()<lock)return;
+  const y=innerHeight*.4;let i=0;
+  secs.forEach((s,j)=>{if(s.getBoundingClientRect().top<y)i=j});
+  activate(i);
+  const e=document.getElementById('essay').getBoundingClientRect();
+  prog.style.width=Math.max(0,Math.min(100,(y-e.top)/e.height*100))+'%';
 }
-function show(id){
-  const d=D[id]||D.intro;
-  panel.innerHTML=`<p class="kind" style="color:${/human/.test(d.kind)?'var(--hum)':/machine/.test(d.kind)?'var(--mac)':'var(--mute)'}">${d.kind}</p><h2>${d.title}</h2><p>${d.body}</p>${d.watch?`<dl><dt>Watch</dt><dd>${d.watch}</dd></dl>`:''}`;
-}
-const RM=matchMedia('(prefers-reduced-motion: reduce)');
-function reveal(el){const r=el.getBoundingClientRect();if(r.top>innerHeight-80||r.bottom<0)el.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})}
-function pick(id){
-  if(id==='factory'){location.hash='factory';return}
-  sel=sel===id?null:id;show(sel||'intro');draw();if(sel)reveal(panel);
-}
-s.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)pick(g.dataset.id)});
-s.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
-const R=[
-  {id:'you',t:'Your attention',k:'Renews weekly',v:90,bind:true,hum:true,body:'Your judgment of what’s good. Every brief spends it.',where:'Every early build needs your "is this right?"',fix:'30-second clips, one question each'},
-  {id:'testers',t:'Fresh testers',k:'Used up',v:70,hum:true,body:'Once someone has tried it, they’re not fresh.',where:'Testing burns through first-time users fast',fix:'Onboarding pipeline: any visitor becomes a tester'},
-  {id:'tokens',t:'Tokens',k:'Budget',v:40,body:'Agent spend. Runs down until topped up.',where:'Generating many variants',fix:'Cache data, reuse fixes'},
-  {id:'compute',t:'Compute',k:'Capacity',v:15,body:'Limits what runs at once.',where:'Long simulations',fix:'Keep the social layer gated'},
-  {id:'focus',t:'Agent focus',k:'Capacity',v:50,body:'Too many active bets and it thrashes.',where:'A second concept "just to explore"',fix:'Limit to two active concepts'}
-];
-const T=[
-  {id:'studio',p:null,st:'a',t:'Studio',s:'Need: revenue',q:'Make money from products people come back to.',m:'Income per month',kill:'Income within 12 months',r:['you']},
-  {id:'planner',p:'studio',st:'p',t:'Team planner',s:'Parked',q:'Do small teams want a shared planner?',m:'Not measured while parked',kill:'Reopens if the habit app is killed',r:[]},
-  {id:'habit',p:'studio',st:'a',t:'Habit app',s:'Case study: early users',q:'Will early users keep using it, and share it?',m:'Users still active after 4 weeks',kill:'No retained group after 3 releases: park it',r:['you','testers']},
-  {id:'recipe',p:'studio',st:'k',t:'Recipe bot',s:'Killed: no hook',q:'Does a recipe chatbot hold busy cooks?',m:'2 sessions a week vs a target of 4',kill:'Lesson: a feature alone isn’t a hook',r:[]},
-  {id:'hook',p:'habit',st:'a',t:'Hook',s:'Streaks = return?',q:'Do streaks make people come back?',m:'Day-7 return with streaks against without',kill:'No lift over the control group',r:['you','testers']},
-  {id:'onboard',p:'habit',st:'a',t:'Onboarding',s:'Anyone set up in 1 min?',q:'Can any new user get value in a minute? Also frees up testers.',m:'Minutes to first value; share who need no help',kill:'Over 5 minutes after 2 weeks',r:['tokens','compute','focus']},
-  {id:'social',p:'habit',st:'g',t:'Social layer',s:'Gated: retain first',q:'Do friends keep each other going past week 3?',m:'Not measured while gated',kill:'Opens after 3 groups retain',r:['compute']},
-  {id:'test',p:'hook',st:'a',t:'Test 5 users',s:'Testers, you',q:'5 first-time users try the first week.',m:'Days active per tester; who invites a friend',kill:'Time-box: 2 weeks',r:['testers','you']},
-  {id:'first',p:'onboard',st:'a',t:'First-run flow',s:'Tokens, compute',q:'From sign-up to a first win, in one flow.',m:'Hours to build; fixes needed',kill:'Time-box: 1 week',r:['tokens','compute']}
-];
-const col={studio:1,planner:0,habit:1,recipe:2,hook:0,onboard:1,social:2,test:0,first:1};
-const dep=n=>n.p?dep(T.find(x=>x.id===n.p))+1:0;
-const ts=document.getElementById('tree'),fp=document.getElementById('fpanel'),pool=document.getElementById('pool');
-let fsel={type:'r',id:'you'};
-const lit=n=>fsel.type==='r'?n.r.includes(fsel.id):fsel.id===n.id;
-function tdraw(){
-  const W=ts.clientWidth||360,wide=W>=600;let pos={},H,h='';
-  if(wide){const m=6,bw=Math.min(190,(W-2*m)*.28),g=(W-2*m-3*bw)/2,bh=58;
-    T.forEach(n=>{pos[n.id]=[m+col[n.id]*(bw+g),12+dep(n)*100,bw,bh]});H=12+3*100+bh+12;
-    T.filter(n=>n.p).forEach(n=>{const[px,py,pw,ph]=pos[n.p],[cx,cy,cw]=pos[n.id],x1=px+pw/2,x2=cx+cw/2,by=py+ph+21;h+=`<path d="M${x1} ${py+ph}V${by}H${x2}V${cy}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`});
-  }else{const order=['studio','planner','habit','hook','test','onboard','first','social','recipe'],bh=50;
-    order.forEach((id,i)=>{const n=T.find(x=>x.id===id),d=dep(n);pos[id]=[8+d*22,8+i*60,W-16-d*22,bh]});H=8+order.length*60;
-    T.filter(n=>n.p).forEach(n=>{const[px,py]=pos[n.p],[cx,cy,,ch]=pos[n.id];h+=`<path d="M${px+11} ${py+50}V${cy+ch/2}H${cx}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`});}
-  ts.setAttribute('viewBox',`0 0 ${W} ${H}`);ts.style.height=H+'px';
-  h+=T.map(n=>{const[x,y,w,ht]=pos[n.id],on=lit(n),f=n.st==='a'?'color-mix(in srgb,var(--mac) 14%,var(--bg))':n.st==='k'?'var(--bg)':'var(--panel)',sc=on?(fsel.type==='r'&&R.find(r=>r.id===fsel.id).hum?'var(--hum)':'var(--ink)'):n.st==='a'?'var(--mac)':'var(--mute)',cx=wide?x+w/2:x+12,an=wide?'middle':'start';
-    return `<g class="hit${(fsel.type==='n'&&!on)||(fsel.type==='r'&&!on&&n.st!=='a')?' dim':''}" data-n="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect x="${x}" y="${y}" width="${w}" height="${ht}" rx="4" style="fill:${f};stroke:${sc}" stroke-width="${on?2.5:1}" ${n.st==='k'?'stroke-dasharray="5 4"':''}/><text class="nt" x="${cx}" y="${y+ht/2-9}" text-anchor="${an}" dominant-baseline="central">${esc(n.t)}</text><text class="ns" x="${cx}" y="${y+ht/2+11}" text-anchor="${an}" dominant-baseline="central">${esc(n.s)}</text></g>`}).join('');
-  ts.innerHTML=h;
-}
-function pdraw(){
-  pool.innerHTML=R.map(r=>`<button type="button" class="gauge${r.bind?' bind':''}${fsel.type==='r'&&fsel.id===r.id?' on':''}" data-r="${r.id}"><b>${r.t}${r.bind?'<em>Bottleneck</em>':''}</b><small>${r.k}</small><div class="bar"><span style="width:${r.v}%"></span></div></button>`).join('');
-}
-function fshow(){
-  if(fsel.type==='r'){const r=R.find(x=>x.id===fsel.id);
-    fp.innerHTML=`<p class="kind" style="color:${r.hum?'var(--hum)':'var(--mac)'}">Resource · ${r.k.toLowerCase()}${r.bind?' · current bottleneck':''}</p><h2>${r.t}</h2><p>${r.body}</p><dl><dt>Binds when</dt><dd>${r.where}</dd><dt>Fix</dt><dd>${r.fix}</dd></dl>`;}
-  else{const n=T.find(x=>x.id===fsel.id),st={a:'Active',p:'Parked',g:'Gated',k:'Killed'}[n.st];
-    fp.innerHTML=`<p class="kind" style="color:${n.st==='a'?'var(--mac)':'var(--mute)'}">Bet · ${st}</p><h2>${n.t}</h2><p>${n.q}</p><dl><dt>Measure</dt><dd>${n.m}</dd><dt>Kill rule</dt><dd>${n.kill}</dd></dl>`;}
-}
-function frender(){tdraw();pdraw();fshow()}
-pool.addEventListener('click',ev=>{const b=ev.target.closest('.gauge');if(b){fsel={type:'r',id:b.dataset.r};frender();reveal(fp)}});
-ts.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g){fsel=fsel.type==='n'&&fsel.id===g.dataset.n?{type:'r',id:'you'}:{type:'n',id:g.dataset.n};frender();reveal(fp)}});
-ts.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();fsel={type:'n',id:g.dataset.n};frender();reveal(fp)}});
-const ro2=new ResizeObserver(()=>{if(!document.getElementById('factory').hidden)tdraw()});ro2.observe(ts);
-function route(){
-  const f=location.hash==='#factory';
-  document.getElementById('overview').hidden=f;document.getElementById('factory').hidden=!f;
-  if(f)frender();else draw();window.scrollTo(0,0);
-}
-document.getElementById('back').addEventListener('click',()=>{location.hash=''});
-window.addEventListener('hashchange',route);
-const ro=new ResizeObserver(draw);ro.observe(s);
-show('intro');route();
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+function go(id){const i=secs.findIndex(s=>s.dataset.f.split(' ')[0]===id);if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
+svg.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)go(g.dataset.id)});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go(g.dataset.id)}});
 }
 </script>
 </body>
