@@ -5,6 +5,7 @@
 //
 //   node rollout.mjs deploy   --worker W --config wrangler.jsonc [--smoke "<cmd>"] [--stages 10,100] [--bake 300]
 //   node rollout.mjs rollback --worker W [--to <version-id>] [--force]
+//   node rollout.mjs settle   --worker W   (after a cancelled run: a split deployment goes back to the old version)
 //   node rollout.mjs status   --worker W
 //
 // deploy: (1) `wrangler versions upload` (secrets carry over, triggers and domains are not touched), (2) deploy the new
@@ -50,6 +51,7 @@ export function plan(stages, affinity) {
 export function rollbackTarget(deployments) {
   const [cur, ...older] = deployments;
   const now = stableVersion(cur);
+  if ((cur?.versions ?? []).length > 1) return now; // mid-rollout: the old (bigger) version is the one to go back to
   for (const d of older) { const v = stableVersion(d); if (v && v !== now && d.versions.some((x) => x.version_id === v && x.percentage === 100)) return v; }
   return null;
 }
@@ -140,6 +142,10 @@ async function deployCmd(o) {
   };
   if (neu === old) { log("the upload produced the live version; nothing to do"); return; }
   await c.deploy([{ version_id: neu, percentage: 0 }, { version_id: old, percentage: 100 }], `smoke ${neu} at 0%`);
+  try { await stagesFor(o, c, neu, old, back); } catch (e) { await back(`rollout error: ${e.message}`); }
+}
+
+async function stagesFor(o, c, neu, old, back) {
   if (!smoke(o, neu)) await back("smoke failed at 0%");
   summary("- smoke at 0% (version override): ok");
   const stages = plan(o.stages, (o.stages ?? "100") !== "100" && await hasAffinity());
@@ -150,17 +156,29 @@ async function deployCmd(o) {
     summary(`- ${p}%: ${new Date().toISOString().slice(11, 19)} UTC`);
     if (p === 100) break;
     const end = Date.now() + Number(o.bake ?? 300) * 1000;
+    let warned = false;
     while (Date.now() < end) {
       await sleep(Math.min(60000, Math.max(0, end - Date.now())));
-      try {
-        const h = await health(o.worker, neu, since);
-        log(`health ${p}%: ${h.requests} requests, ${h.errors} errors`);
-        if (unhealthy(h)) await back(`error rate at ${p}%: ${h.errors}/${h.requests}`);
-      } catch (e) { log(`health check unavailable (${e.message}); relying on smoke only`); }
+      let h = null;
+      try { h = await health(o.worker, neu, since); } catch (e) {
+        log(`health check unavailable (${e.message}); relying on smoke only`);
+        if (!warned) { warned = true; console.log(`::warning::${o.worker}: error-rate gate off (${e.message.slice(0, 120)})`); summary(`- ⚠️ error-rate gate off: ${e.message.slice(0, 200)}`); }
+      }
+      if (h) { log(`health ${p}%: ${h.requests} requests, ${h.errors} errors`); if (unhealthy(h)) await back(`error rate at ${p}%: ${h.errors}/${h.requests}`); }
     }
     if (!smoke(o, neu)) await back(`smoke failed at ${p}%`);
   }
   summary(`- live: \`${neu}\`\n- rollback: Actions → **rollback** → worker \`${o.worker}\` (puts \`${old}\` back)`);
+}
+
+/** After a cancelled or crashed run: a split deployment goes back to its bigger (old) version at 100%. */
+async function settleCmd(o) {
+  const c = ctx(o);
+  const cur = (await c.deployments())[0];
+  if ((cur?.versions ?? []).length < 2) { log(`${o.worker} is not split; nothing to settle`); return; }
+  const old = stableVersion(cur);
+  await c.deploy([{ version_id: old, percentage: 100 }], "settle: rollout run ended mid-way");
+  summary(`- **settled** a split deployment: \`${old}\` back at 100%`);
 }
 
 async function rollbackCmd(o) {
@@ -179,7 +197,7 @@ async function statusCmd(o) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const o = parseArgs(process.argv.slice(2));
-  const run = { deploy: deployCmd, rollback: rollbackCmd, status: statusCmd }[o.cmd];
-  if (!run) { console.error("usage: rollout.mjs deploy|rollback|status --worker <name> ..."); process.exit(2); }
+  const run = { deploy: deployCmd, rollback: rollbackCmd, settle: settleCmd, status: statusCmd }[o.cmd];
+  if (!run) { console.error("usage: rollout.mjs deploy|rollback|settle|status --worker <name> ..."); process.exit(2); }
   run(o).catch((e) => { console.log(`::error::${e.message}`); process.exit(1); });
 }
