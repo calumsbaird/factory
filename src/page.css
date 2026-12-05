@@ -53,3 +53,5 @@ svg.arch .em{fill:none;stroke:var(--mac);stroke-width:2.5}
 svg.arch .eh{fill:none;stroke:var(--hum);stroke-width:1.4;stroke-dasharray:5 4}
 svg.arch .am{fill:var(--mac)}
 svg.arch .ah{fill:var(--hum)}
+svg.arch .nf{fill:none;stroke:var(--line);stroke-width:1.5}
+svg.arch .ft{font-size:12px;font-weight:600;fill:var(--mute);letter-spacing:.04em;text-transform:uppercase}
