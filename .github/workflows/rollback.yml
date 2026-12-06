@@ -7,7 +7,6 @@ on:
       force: { description: "Force (needed when a secret changed since that version)", type: boolean, default: false }
 concurrency: { group: "rollback-factory-site", cancel-in-progress: false }   # never queued behind a deploy; cancel a running deploy run first
 permissions: { contents: read }
-env:  # the account id comes from the token (rollout.mjs)
 jobs:
   rollback:
     runs-on: ubuntu-latest
@@ -16,6 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github/deploy }
       - env:
+          # account id comes from the token (rollout.mjs)
           CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
           TO: "${{ inputs.to }}"
           FORCE: "${{ inputs.force && '--force' || '' }}"
