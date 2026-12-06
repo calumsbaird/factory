@@ -1,7 +1,9 @@
 # Live factory stats (factory:svclive): PR events to gg-factory (.github/factory-events.mjs, same file in all four repos). Writes D1 through the Cloudflare API when the repo has CLOUDFLARE_API_TOKEN.
 name: factory-events
 on:
-  pull_request:
+  # pull_request_target, not pull_request: a PR with a merge conflict gets no pull_request runs, so its close was never recorded
+  # (shooter#133, factory:flowbn1). Safe here: the job checks out only the default branch's .github and posts PR metadata, no PR code.
+  pull_request_target:
     types: [opened, reopened, closed, ready_for_review, converted_to_draft]
 permissions: { contents: read }
 jobs:
