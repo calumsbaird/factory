@@ -133,6 +133,7 @@ table.lev td{padding:3px 0}
       </ul>
       <p class="mh">Measure</p>
       <ul class="ms"><li>conversations a week</li><li>share of shipped work used again</li></ul>
+      <p class="col">Collect: a line in the ask log per conversation; usage of each shipped change from the product's own analytics.</p>
       <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Ask about their last week, not your idea</td></tr></table>
     </section>
     <section data-f="operator claude intent briefs">
@@ -165,7 +166,7 @@ table.lev td{padding:3px 0}
       </ul>
       <p class="mh">Measure</p>
       <ul class="ms"><li>tokens per task</li><li>plan used this window</li><li>time paused on limits</li><li>start → PR: agent · build and test · waiting</li><li>GPU queue · run · cost</li></ul>
-      <p class="col">Collect: a session hook at the end of every turn (task, tokens, times); the plan's usage readout; a wrapper that logs each job's submit and finish.</p>
+      <p class="col">Collect: a session hook at the end of every turn (task, tokens, times), summed per limit window, plus every limit error it sees; a wrapper that logs each job's submit and finish.</p>
       <table class="lev"><tr><th>Size</th><td>More sessions, a bigger plan, more GPUs</td></tr><tr><th>Quality</th><td>A fresh reviewer; tests; small runs before big ones</td></tr></table>
     </section>
     <section data-f="github code deploys">
@@ -185,6 +186,7 @@ table.lev td{padding:3px 0}
       </ul>
       <p class="mh">Measure</p>
       <ul class="ms"><li>errors per version</li><li>requests and storage vs quota</li><li>asset write → first use</li><li>cost a month</li></ul>
+      <p class="col">Collect: Cloudflare's analytics and billing, read on a schedule by a Worker cron.</p>
     </section>
     <section data-f="customer product feedback">
       <h2>Customers</h2>
@@ -252,7 +254,7 @@ draw('z-claude',[
   {id:'tokens',k:'m',t:'Tokens',d:'M340 76V104',l:[346,90],a:'start'},
   {id:'jobs',k:'m',t:'Jobs',d:'M145 124H110',l:[124,114]},
   {id:'results',k:'m',t:'Results',d:'M106 144H141',l:[124,166]},
-  {id:'stats',k:'m',t:'Stats',d:'M414 53H379',l:[396,43]},
+  {id:'stats',k:'m',t:'Stats',d:'M464 30V16H240V26',l:[352,16]},
   {id:'assets',k:'m',t:'Assets',d:'M383 118H410',l:[396,108]},
   {id:'code',k:'m',t:'Code',d:'M383 146V155H410',l:[396,166]}],frame('claude.ai project'));
 // Inside Cloudflare.
