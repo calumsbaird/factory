@@ -88,7 +88,7 @@ MOE: the current bottleneck is named, backed by data less than a day old.
 
 - **O4.1 Timestamp every item at every stage** (asked, started, reviewed, merged, live). MOP: share of items with complete timestamps.
 - **O4.2 Measure waits and loads.** The bottleneck is the stage where work waits longest, or the resource that stays busy while others sit idle. MOPs: wait time per stage; use of each resource (owner attention, tokens, compute, review).
-- **O4.3 Measure each flow's size and quality.** Size is how much a flow carries per day; quality is how much of it is right first time. A flow that can't grow (owner hours) is improved by quality. MOPs: items per day per flow; share redone, repeated or corrected.
+- **O4.3 Measure each flow's size and quality.** Size is how much a flow carries per day; quality is how much of it is right first time. A human flow only grows with more hours, so improve its quality instead. MOPs: items per day per flow; share redone, repeated or corrected.
 
 ### G5. Fix problems at the root
 
