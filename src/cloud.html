@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud factory · The factory model</title>
+<meta name="description" content="A factory with no machine at home: you, claude.ai, GitHub, Cloudflare and customers, and how to measure every flow between them.">
+<link rel="canonical" href="https://factory.csbaird.com/examples/cloud/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<style>
+/* Cloud example: the home page's sticky diagram, plus a zoom into claude.ai and Cloudflare.
+   Scrolling highlights the part each section is about; a section with data-z zooms into that part. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f10);--ink:light-dark(#111214,#ececec);--mute:light-dark(#6b7076,#8b9096);--hum:light-dark(#b4585a,#d07b7c);--mac:light-dark(#4b6f8a,#7ba3bf);--panel:light-dark(#f6f7f8,#16181a);--line:light-dark(#e6e8ea,#25282b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.7 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2{font-family:Inter,system-ui,sans-serif;font-weight:500;letter-spacing:-.025em;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4.2vw,40px);text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(19px,2vw,21px);margin-bottom:10px}
+a{color:var(--mac);text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--mac) 40%,transparent);transition:text-decoration-color .2s}
+a:hover{text-decoration-color:currentColor}
+.top{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 0}
+.lede{font-size:17px;font-weight:300;color:var(--mute);max-width:56ch;margin:12px 0 0}
+.layout{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(24px,4vw,56px)}
+.figcol{position:sticky;top:0;align-self:start;padding-top:max(24px,6vh)}
+.fig svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:28px;height:0}
+.prog{height:1px;background:var(--line);margin-top:10px}
+.prog span{display:block;height:100%;width:0;background:var(--hum);transition:width .2s}
+svg text{font:400 10.5px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg .nt,svg .ns{stroke:none}
+svg .nt{font:500 12px Inter,system-ui,sans-serif}
+svg .ns{font:300 9.5px Inter,system-ui,sans-serif;fill:var(--mute)}
+svg .box{stroke-width:1;transition:stroke-width .25s}
+svg .wire{transition:stroke-width .25s}
+.hit:hover .box,.hit:hover .wire{stroke-width:1.6}
+.hit{cursor:pointer;outline:none;transition:opacity .25s}
+.hit:focus-visible{opacity:1}
+.hit:focus-visible .box,.hit:focus-visible .wire{stroke:var(--ink);stroke-width:1.6}
+.hit:focus-visible text{text-decoration:underline}
+.hit.dim{opacity:.45}
+.hit.on .box{stroke-width:1.8}
+.hit.on .wire{stroke-width:2}
+.essay{padding:max(24px,6vh) 0 12vh}
+.next{max-width:1100px;margin:0 auto;padding:32px max(4vw,16px) 56px;border-top:1px solid var(--line)}
+.next h2{margin-bottom:4px}
+.essay section{padding:20px 0 20px 22px;border-left:1px solid transparent;margin-bottom:12vh;scroll-margin-top:20vh;transition:border-color .25s}
+.essay section.on{border-left-color:var(--ink)}
+.essay section:last-child{margin-bottom:0}
+.essay p{margin:0 0 10px;max-width:60ch}
+.essay ul{margin:0;padding-left:1.1em;max-width:60ch}
+.essay li{margin:0 0 6px}
+.essay li::marker{color:var(--mute)}
+.kind{font-size:12px;font-weight:500;letter-spacing:.03em;text-transform:uppercase;margin:0 0 6px;color:var(--mac)}
+.kind.h{color:var(--hum)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
+.cards a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);transition:border-color .2s,background .2s}
+.cards a:hover{border-color:var(--mute);background:var(--panel)}
+.cards b{display:block;font-weight:500}
+.cards span{display:block;font-size:13.5px;color:var(--mute);line-height:1.45}
+@media(max-width:820px){
+  .layout{display:block}
+  .figcol{padding-top:8px;top:0;z-index:2;background:var(--bg);padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .legend{display:none}
+  svg text{font-size:14.5px}
+  svg .nt{font-size:15px}
+  .top{padding-top:16px}
+  .lede{font-size:16px}
+  h1{font-size:clamp(26px,8vw,34px)}
+  .essay{padding-top:4vh;padding-bottom:8vh}
+  .essay section{margin-bottom:12vh;scroll-margin-top:calc(min(42vw,190px) + 24px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hit,.essay section,.prog span{transition:none}}
+<!--NAVCSS-->
+
+.fig{position:relative}
+.layer{transition:opacity .25s}
+.zoom{position:absolute;inset:0;opacity:0;pointer-events:none}
+.zoom.show{opacity:1;pointer-events:auto}
+#map.off{opacity:0;pointer-events:none}
+svg .ft{font:600 9.5px Inter,system-ui,sans-serif;fill:var(--mac);letter-spacing:.06em;text-transform:uppercase;stroke:none}
+svg .nt.g{fill:var(--mute)}
+.crumb{font-size:14px;margin:0 0 8px}
+table.lev{border-collapse:collapse;font-size:14px;margin:10px 0 0;max-width:60ch}
+table.lev th{text-align:left;font-weight:500;color:var(--mute);padding:3px 14px 3px 0;vertical-align:top;white-space:nowrap}
+table.lev td{padding:3px 0}
+@media(min-width:821px){.layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+@media(max-width:820px){svg .ft{font-size:12px}svg .nt{font-size:13px}svg text{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.layer{transition:none}}
+</style>
+</head>
+<body>
+<!--NAV-->
+<header class="top">
+  <p class="crumb"><a href="../">← Examples</a></p>
+  <h1>Cloud factory</h1>
+  <p class="lede">One owner, no machine at home. Five parts, hosted by others. Scroll to follow the work through them.</p>
+</header>
+<div class="layout">
+  <div class="figcol">
+    <div class="fig" id="fig">
+      <svg id="map" class="layer" viewBox="0 0 520 180" role="group" aria-label="You, claude.ai, GitHub, Cloudflare and customers, joined by their flows. Select a part to jump to its section."></svg>
+      <svg id="z-claude" class="layer zoom" viewBox="0 0 520 180" role="group" aria-label="Inside claude.ai: the project chat briefs threads; threads send GPU jobs to Modal and get results back, then send code to GitHub and assets to Cloudflare."></svg>
+      <svg id="z-cf" class="layer zoom" viewBox="0 0 520 180" role="group" aria-label="Inside Cloudflare: Workers serve sites and APIs; D1 holds usage, bugs and stats; R2 holds assets; Access keeps private pages for you."></svg>
+    </div>
+    <div class="prog" aria-hidden="true"><span id="prog"></span></div>
+    <div class="legend">
+      <span><i style="border-top:1px dashed var(--hum)"></i>Human (doesn't scale)</span>
+      <span><i style="border-top:1.5px solid var(--mac)"></i>Machine (scales)</span>
+      <span><i style="border-top:1px dashed var(--mute)"></i>Outside your control</span>
+    </div>
+  </div>
+
+  <article class="essay" id="essay">
+    <section data-f="">
+      <h2>Five parts</h2>
+      <ul>
+        <li>You, claude.ai, GitHub, Cloudflare and your customers. Two of them open up into more parts as you scroll.</li>
+        <li>Every flow has a size (how much it carries a day) and a quality (how much of it is right first time). Each section says how to measure the flow, and which levers move each.</li>
+      </ul>
+    </section>
+    <section data-f="operator customer talk">
+      <h2>You and your customers</h2>
+      <ul>
+        <li>You hold the need and the decisions only you can make. Your hours are fixed.</li>
+        <li>Conversations are the one flow worth spending yourself on: they make your intent right.</li>
+        <li>Measure: conversations a week; share of shipped work customers use or ask for again.</li>
+      </ul>
+      <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Ask about their last week, not your idea</td></tr></table>
+    </section>
+    <section data-f="intent briefs">
+      <h2>Asks and results</h2>
+      <ul>
+        <li>You type asks into one chat and read results back. Both cost your attention.</li>
+        <li>Measure: ask to decision time; words you read per word you write; questions put to you a day.</li>
+      </ul>
+      <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Log every ask; short results; decide instead of asking</td></tr></table>
+    </section>
+    <section data-f="chat" data-z="claude">
+      <h2>Inside claude.ai: the project chat</h2>
+      <ul>
+        <li>A coordinator logs each ask, ranks it against the bottleneck, and starts a thread for it or defers it, in the same turn.</li>
+        <li>Measure: ask to thread started; asks waiting. Collect: timestamps in a board file, and a check that fails any ask left without a decision.</li>
+      </ul>
+      <table class="lev"><tr><th>Size</th><td>More threads at once, up to the plan's limit</td></tr><tr><th>Quality</th><td>Self-contained briefs with acceptance checks</td></tr></table>
+    </section>
+    <section data-f="threads modal jobs results" data-z="claude">
+      <h2>Threads and GPU jobs</h2>
+      <ul>
+        <li>Each thread is one cloud coding session for one task. It writes code, runs tests and sends GPU jobs to Modal.</li>
+        <li>Results come back to the thread, which keeps what works: code goes to GitHub, assets straight to Cloudflare.</li>
+        <li>Measure: start to PR, split into agent, build and test, and waiting; GPU queue and run time. Collect: a session hook at the end of every turn; a wrapper that logs each job's submit and finish.</li>
+      </ul>
+      <table class="lev"><tr><th>Size</th><td>More sessions, a bigger plan, more GPUs</td></tr><tr><th>Quality</th><td>A fresh reviewer; tests; small runs before big ones</td></tr></table>
+    </section>
+    <section data-f="github code deploys">
+      <h2>GitHub: code only</h2>
+      <ul>
+        <li>Pull requests, checks and merges. A merge deploys a new version from a workflow: smoke test, gradual rollout, automatic revert.</li>
+        <li>Measure: PR to merge; merge to live; reverts. Collect: the workflow posts each PR and deploy event to the factory's database.</li>
+      </ul>
+      <table class="lev"><tr><th>Size</th><td>Faster checks; jobs in parallel</td></tr><tr><th>Quality</th><td>Smoke tests; gradual rollout</td></tr></table>
+    </section>
+    <section data-f="workers d1 r2 access" data-z="cf">
+      <h2>Inside Cloudflare</h2>
+      <ul>
+        <li>Workers serve the sites and APIs. D1 holds usage, bug reports and the factory's own measurements. R2 holds assets and screenshots. Access keeps your private pages private.</li>
+        <li>Measure: errors per version; time from an asset's write to its first use.</li>
+      </ul>
+    </section>
+    <section data-f="product feedback">
+      <h2>Customers</h2>
+      <ul>
+        <li>They use it and report what breaks, messy and incomplete.</li>
+        <li>Measure: deploy to first use of that build; reports a day; share you can act on. Collect: tag every session and report with its build.</li>
+      </ul>
+      <table class="lev"><tr><th>Size</th><td>Customers who already want it</td></tr><tr><th>Quality</th><td>Capture build, device and steps automatically</td></tr></table>
+    </section>
+    <section data-f="stats">
+      <h2>Find the bottleneck</h2>
+      <ul>
+        <li>Every measure lands in Cloudflare and flows back as stats. The flow where work waits longest sets the pace.</li>
+        <li>Machine flows can grow. Yours can't without more hours, so make what goes through them better.</li>
+        <li>Fix one, measure again, and expect the bottleneck to move.</li>
+      </ul>
+    </section>
+  </article>
+</div>
+<section class="next">
+  <h2>Where next</h2>
+  <div class="cards">
+    <a href="../local/"><b>Local example</b><span>The same factory on one machine.</span></a>
+    <a href="../../setup/"><b>Set up your own</b><span>A prompt that builds and audits a factory.</span></a>
+    <a href="../../mission/"><b>Mission</b><span>The need, the problems, goals and measures.</span></a>
+  </div>
+</section>
+<script>
+{
+const secs=[...document.querySelectorAll('#essay section')],prog=document.getElementById('prog');
+const compact=matchMedia('(max-width:820px)').matches;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const col=k=>k==='h'?'var(--hum)':k==='g'?'var(--mute)':'var(--mac)';
+const defs=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--hum)"/></marker><marker id="am" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--mac)"/></marker></defs>`;
+// Nodes {id,t,s,k,b:[x,y,w,h]}: k h human, m machine, c outside control, g ghost (a part outside this zoom).
+const node=n=>{const[x,y,w,h]=n.b,f=n.k==='m'?'var(--panel)':'var(--bg)',st=n.k==='h'?'var(--hum)':n.k==='m'?'var(--mac)':'var(--mute)',sub=n.s&&!compact;
+  const stack=n.stack?[8,4].map(d=>`<rect x="${x+d}" y="${y+d}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="${st}" stroke-width="1"/>`).join(''):'';
+  return `<g class="hit" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.t}">${stack}<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="${st}" ${n.k==='c'||n.k==='g'?'stroke-dasharray="4 4"':''}/><text class="nt${n.k==='g'?' g':''}" x="${x+w/2}" y="${sub?y+h/2-7:y+h/2}" text-anchor="middle" dominant-baseline="central">${n.t}</text>${sub?`<text class="ns" x="${x+w/2}" y="${y+h/2+9}" text-anchor="middle" dominant-baseline="central">${n.s}</text>`:''}</g>`};
+const edge=e=>`<g class="hit" data-id="${e.id}" tabindex="0" role="button" aria-label="${e.t}"><path d="${e.d}" fill="none" stroke="transparent" stroke-width="16"/><path class="wire" d="${e.d}" fill="none" stroke="${col(e.k)}" stroke-width="${e.k==='h'?1:1.5}" ${e.k==='h'?'stroke-dasharray="4 4"':''} marker-end="url(#a${e.k==='h'?'h':'m'})"/><text x="${e.l[0]}" y="${e.l[1]}" text-anchor="${e.a||'middle'}" dominant-baseline="central">${e.t}</text></g>`;
+const draw=(id,N,E,extra='')=>{document.getElementById(id).innerHTML=defs+extra+E.map(edge).join('')+N.map(node).join('')};
+// Overview: one flat row, like the home page.
+const B=72,BH=52,BW=84;
+draw('map',[
+  {id:'operator',t:'You',s:'the owner',k:'h',b:[0,B,BW,BH]},
+  {id:'claude',t:'claude.ai',s:'chat and threads',k:'m',b:[109,B,BW,BH]},
+  {id:'github',t:'GitHub',s:'code, checks',k:'m',b:[218,B,BW,BH]},
+  {id:'cf',t:'Cloudflare',s:'sites, data, files',k:'m',b:[327,B,BW,BH]},
+  {id:'customer',t:'Customers',s:'use it, report',k:'c',b:[436,B,BW,BH]}],[
+  {id:'talk',k:'h',t:'Conversations',d:`M30 ${B}V14H490V${B-3}`,l:[260,14]},
+  {id:'assets',k:'m',t:'Assets',d:`M160 ${B}V44H369V${B-3}`,l:[214,44]},
+  {id:'intent',k:'h',t:'Asks',d:`M84 ${B+18}H105`,l:[96,B-9]},
+  {id:'briefs',k:'h',t:'Results',d:`M109 ${B+36}H88`,l:[96,B+BH+11]},
+  {id:'code',k:'m',t:'Code',d:`M193 ${B+26}H214`,l:[205,B-9]},
+  {id:'deploys',k:'m',t:'Deploys',d:`M302 ${B+26}H323`,l:[312,B+BH+11]},
+  {id:'product',k:'m',t:'Product',d:`M411 ${B+18}H432`,l:[423,B-9]},
+  {id:'feedback',k:'m',t:'Feedback',d:`M436 ${B+36}H415`,l:[426,B+BH+11]},
+  {id:'stats',k:'m',t:'Stats',d:`M369 ${B+BH}V160H151V${B+BH+3}`,l:[260,160]}]);
+// Inside claude.ai. The dashed frame sits where the claude.ai box lands at full zoom.
+const F=[125,6,270,168];
+const frame=t=>`<rect x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}" rx="8" fill="none" stroke="var(--mac)" stroke-dasharray="2 3"/><text class="ft" x="${F[0]+10}" y="${F[1]+14}" dominant-baseline="central">${t}</text>`;
+draw('z-claude',[
+  {id:'operator',t:'You',k:'g',b:[6,30,100,40]},
+  {id:'modal',t:'Modal',s:'GPU jobs',k:'c',b:[6,112,100,44]},
+  {id:'chat',t:'Project chat',s:'coordinator: logs, ranks, briefs',k:'m',b:[145,30,230,46]},
+  {id:'threads',t:'Threads',s:'one coding session per task',k:'m',stack:1,b:[145,108,222,46]},
+  {id:'github',t:'GitHub',k:'g',b:[414,92,100,30]},
+  {id:'cf',t:'Cloudflare',k:'g',b:[414,140,100,30]}],[
+  {id:'intent',k:'h',t:'Asks',d:'M106 50H141',l:[124,40]},
+  {id:'brief',k:'m',t:'One brief each',d:'M260 76V104',l:[266,90],a:'start'},
+  {id:'jobs',k:'m',t:'Jobs',d:'M145 124H110',l:[124,114]},
+  {id:'results',k:'m',t:'Results',d:'M106 144H141',l:[124,166]},
+  {id:'code',k:'m',t:'Code',d:'M375 120H410',l:[392,108]},
+  {id:'assets',k:'m',t:'Assets',d:'M375 146V155H410',l:[392,164]}],frame('claude.ai project'));
+// Inside Cloudflare.
+draw('z-cf',[
+  {id:'github',t:'GitHub',k:'g',b:[6,28,100,40]},
+  {id:'threads',t:'Threads',k:'g',b:[6,114,100,40]},
+  {id:'workers',t:'Workers',s:'sites and APIs',k:'m',b:[140,28,240,40]},
+  {id:'r2',t:'R2',s:'assets',k:'m',b:[140,112,72,44]},
+  {id:'d1',t:'D1',s:'usage, stats',k:'m',b:[224,112,72,44]},
+  {id:'access',t:'Access',s:'private',k:'m',b:[308,112,72,44]},
+  {id:'customer',t:'Customers',k:'g',b:[414,28,100,40]},
+  {id:'operator',t:'You',k:'g',b:[414,114,100,40]}],[
+  {id:'deploys',k:'m',t:'Deploys',d:'M106 48H136',l:[121,38]},
+  {id:'assets',k:'m',t:'Assets',d:'M106 134H136',l:[121,124]},
+  {id:'rw',k:'m',t:'',d:'M260 68V108',l:[0,0]},
+  {id:'files',k:'m',t:'',d:'M176 68V108',l:[0,0]},
+  {id:'product',k:'m',t:'Serves',d:'M380 42H410',l:[396,32]},
+  {id:'feedback',k:'m',t:'',d:'M414 58H384',l:[0,0]},
+  {id:'stats',k:'h',t:'Stats',d:'M380 134H410',l:[396,124]}],frame('Cloudflare'));
+
+// Zoom: the overview's viewBox flies to the part's box, then the inside fades in over it.
+const map=document.getElementById('map'),Z={claude:document.getElementById('z-claude'),cf:document.getElementById('z-cf')};
+const FULL=[0,0,520,180],box=id=>{const r=map.querySelector(`[data-id="${id}"] .box`);const x=+r.getAttribute('x'),w=+r.getAttribute('width'),y=+r.getAttribute('y'),h=+r.getAttribute('height');
+  const vh=h/F[3]*180,vw=vh*520/180;return[x+w/2-vw/2,y+h/2-vh/2-(F[1]+F[3]/2-90)*vh/180,vw,vh]};
+const setVB=v=>map.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));
+const tween=(a,b,ms)=>new Promise(res=>{if(reduce){setVB(b);return res()}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-(-2*p+2)**2/2;setVB(a.map((v,i)=>v+(b[i]-v)*e));p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+const fade=(el,on)=>new Promise(res=>{el===map?el.classList.toggle('off',!on):el.classList.toggle('show',on);setTimeout(res,reduce?0:260)});
+let zcur='',want='',busy=false;
+async function zoomTo(z){want=z;if(busy)return;busy=true;
+  while(zcur!==want){
+    if(zcur){await Promise.all([fade(Z[zcur],false),fade(map,true)]);const from=box(zcur);zcur='';await tween(from,FULL,420)}
+    else{const t=want;await tween(FULL,box(t),420);await Promise.all([fade(Z[t],true),fade(map,false)]);zcur=t}
+  }busy=false}
+const hits=()=>[...document.querySelectorAll('#fig .hit')];
+let cur=-1;
+function activate(i){
+  if(i===cur)return;cur=i;
+  const f=(secs[i]?.dataset.f||'').split(' ').filter(Boolean);
+  secs.forEach((s,j)=>s.classList.toggle('on',j===i));
+  hits().forEach(h=>{const on=f.includes(h.dataset.id);h.classList.toggle('on',on);h.classList.toggle('dim',f.length>0&&!on)});
+  zoomTo(secs[i]?.dataset.z||'');
+}
+let lock=0;
+function onScroll(){
+  if(Date.now()<lock)return;
+  const y=innerHeight*.4,max=document.documentElement.scrollHeight-innerHeight;let i=0;
+  secs.forEach((s,j)=>{if(s.getBoundingClientRect().top<y)i=j});
+  const e=document.getElementById('essay').getBoundingClientRect();
+  const start=scrollY+e.top-y,end=Math.max(start+1,Math.min(max,scrollY+e.bottom-innerHeight));let p=Math.max(0,Math.min(1,(scrollY-start)/(end-start)));
+  if(p>.99){p=1;i=secs.length-1}
+  activate(i);
+  prog.style.width=p*100+'%';
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+function go(id){const i=secs.findIndex(s=>s.dataset.f.split(' ').includes(id)||s.dataset.z===id);if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
+const fig=document.getElementById('fig');
+fig.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)go(g.dataset.id)});
+fig.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go(g.dataset.id)}});
+}
+</script>
+
+</body>
+</html>

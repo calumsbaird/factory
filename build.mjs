@@ -94,6 +94,13 @@ const home = readFileSync('src/home.html', 'utf8')
   .replace('<!--NAV-->', nav('', './'))
   .replace('</body>', FOOTER + '\n</body>');
 writeFileSync(`${OUT}/index.html`, home);
+// The cloud example is a page of its own (sticky diagram with zoom), like the home page.
+mkdirSync(`${OUT}/examples/cloud`, { recursive: true });
+writeFileSync(`${OUT}/examples/cloud/index.html`, readFileSync('src/cloud.html', 'utf8')
+  .replace('<!--NAVCSS-->', NAVCSS)
+  .replace('<!--NAV-->', nav('examples', '../../'))
+  .replace('</body>', FOOTER + '\n</body>'));
+count++;
 writeFileSync(`${OUT}/favicon.svg`, readFileSync('src/favicon.svg'));
 writeFileSync(`${OUT}/factory-setup.md`, readFileSync('prompt/factory-setup.md'));
 
