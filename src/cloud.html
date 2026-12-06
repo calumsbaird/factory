@@ -141,7 +141,7 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Log every ask; short results; decide instead of asking</td></tr></table>
     </section>
-    <section data-f="chat" data-z="claude">
+    <section data-f="chat brief" data-z="claude">
       <h2>Inside claude.ai: the project chat</h2>
       <ul>
         <li>A coordinator logs each ask, ranks it against the bottleneck, and starts a thread for it or defers it, in the same turn.</li>
@@ -149,7 +149,7 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>More threads at once, up to the plan's limit</td></tr><tr><th>Quality</th><td>Self-contained briefs with acceptance checks</td></tr></table>
     </section>
-    <section data-f="threads modal jobs results" data-z="claude">
+    <section data-f="threads modal jobs results code assets" data-z="claude">
       <h2>Threads and GPU jobs</h2>
       <ul>
         <li>Each thread is one cloud coding session for one task. It writes code, runs tests and sends GPU jobs to Modal.</li>
@@ -166,7 +166,7 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>Faster checks; jobs in parallel</td></tr><tr><th>Quality</th><td>Smoke tests; gradual rollout</td></tr></table>
     </section>
-    <section data-f="workers d1 r2 access" data-z="cf">
+    <section data-f="workers d1 r2 access rw files" data-z="cf">
       <h2>Inside Cloudflare</h2>
       <ul>
         <li>Workers serve the sites and APIs. D1 holds usage, bug reports and the factory's own measurements. R2 holds assets and screenshots. Access keeps your private pages private.</li>
@@ -210,7 +210,7 @@ const defs=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWi
 const node=n=>{const[x,y,w,h]=n.b,f=n.k==='m'?'var(--panel)':'var(--bg)',st=n.k==='h'?'var(--hum)':n.k==='m'?'var(--mac)':'var(--mute)',sub=n.s&&!compact;
   const stack=n.stack?[8,4].map(d=>`<rect x="${x+d}" y="${y+d}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="${st}" stroke-width="1"/>`).join(''):'';
   return `<g class="hit" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.t}">${stack}<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="${st}" ${n.k==='c'||n.k==='g'?'stroke-dasharray="4 4"':''}/><text class="nt${n.k==='g'?' g':''}" x="${x+w/2}" y="${sub?y+h/2-7:y+h/2}" text-anchor="middle" dominant-baseline="central">${n.t}</text>${sub?`<text class="ns" x="${x+w/2}" y="${y+h/2+9}" text-anchor="middle" dominant-baseline="central">${n.s}</text>`:''}</g>`};
-const edge=e=>`<g class="hit" data-id="${e.id}" tabindex="0" role="button" aria-label="${e.t}"><path d="${e.d}" fill="none" stroke="transparent" stroke-width="16"/><path class="wire" d="${e.d}" fill="none" stroke="${col(e.k)}" stroke-width="${e.k==='h'?1:1.5}" ${e.k==='h'?'stroke-dasharray="4 4"':''} marker-end="url(#a${e.k==='h'?'h':'m'})"/><text x="${e.l[0]}" y="${e.l[1]}" text-anchor="${e.a||'middle'}" dominant-baseline="central">${e.t}</text></g>`;
+const edge=e=>`<g class="hit" data-id="${e.id}" ${e.t?`tabindex="0" role="button" aria-label="${e.t}"`:'aria-hidden="true"'}><path d="${e.d}" fill="none" stroke="transparent" stroke-width="16"/><path class="wire" d="${e.d}" fill="none" stroke="${col(e.k)}" stroke-width="${e.k==='h'?1:1.5}" ${e.k==='h'?'stroke-dasharray="4 4"':''} marker-end="url(#a${e.k==='h'?'h':'m'})"/><text x="${e.l[0]}" y="${e.l[1]}" text-anchor="${e.a||'middle'}" dominant-baseline="central">${e.t}</text></g>`;
 const draw=(id,N,E,extra='')=>{document.getElementById(id).innerHTML=defs+extra+E.map(edge).join('')+N.map(node).join('')};
 // Overview: one flat row, like the home page.
 const B=72,BH=52,BW=84;
@@ -269,7 +269,7 @@ const FULL=[0,0,520,180],box=id=>{const r=map.querySelector(`[data-id="${id}"] .
   const vh=h/F[3]*180,vw=vh*520/180;return[x+w/2-vw/2,y+h/2-vh/2-(F[1]+F[3]/2-90)*vh/180,vw,vh]};
 const setVB=v=>map.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));
 const tween=(a,b,ms)=>new Promise(res=>{if(reduce){setVB(b);return res()}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-(-2*p+2)**2/2;setVB(a.map((v,i)=>v+(b[i]-v)*e));p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
-const fade=(el,on)=>new Promise(res=>{el===map?el.classList.toggle('off',!on):el.classList.toggle('show',on);setTimeout(res,reduce?0:260)});
+const fade=(el,on)=>new Promise(res=>{el===map?el.classList.toggle('off',!on):el.classList.toggle('show',on);el.inert=!on;setTimeout(res,reduce?0:260)});
 let zcur='',want='',busy=false;
 async function zoomTo(z){want=z;if(busy)return;busy=true;
   while(zcur!==want){
@@ -296,6 +296,7 @@ function onScroll(){
   activate(i);
   prog.style.width=p*100+'%';
 }
+Object.values(Z).forEach(z=>z.inert=true);
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
 function go(id){const i=secs.findIndex(s=>s.dataset.f.split(' ').includes(id)||s.dataset.z===id);if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
 const fig=document.getElementById('fig');
