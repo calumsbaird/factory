@@ -1,7 +1,7 @@
 // Live factory stats (factory:svclive): posts one content-free event to gg-factory from GitHub Actions (.github/workflows/factory-events.yml).
 // Same file in all four calumsbaird repos (copies). Writes D1 gg-telemetry through api.cloudflare.com with the repo's CLOUDFLARE_API_TOKEN
 // secret (D1 Edit); a repo without it logs and skips (the daily sweep seeds its PRs).
-//   pull_request -> {type: 'pr', number, created, closed, merged, draft, at}    (no titles, bodies or branch names)
+//   pull_request(_target) -> {type: 'pr', number, created, closed, merged, draft, at}    (no titles, bodies or branch names)
 //   push to main (umbrella only) -> {type: 'board', map, board}               (board queues, same buildMap the site build runs)
 //   workflow_run of a "deploy gg-*" workflow -> {type: 'deploy', worker, at, build, ok}
 // Never fails the run: any error is logged and the step exits 0.
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 const iso = (t) => (t ? new Date(t).toISOString() : null);
 
 async function eventBody(name, ev) {
-  if (name === 'pull_request') {
+  if (name === 'pull_request' || name === 'pull_request_target') { // _target: runs for conflicted PRs too (factory:flowbn1)
     const p = ev.pull_request;
     return { type: 'pr', number: p.number, created: iso(p.created_at), closed: iso(p.closed_at), merged: iso(p.merged_at), draft: !!p.draft, at: iso(p.updated_at) };
   }
