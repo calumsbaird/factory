@@ -4,6 +4,8 @@
 //   pull_request(_target) -> {type: 'pr', number, created, closed, merged, draft, at}    (no titles, bodies or branch names)
 //   push to main (umbrella only) -> {type: 'board', map, board}               (board queues, same buildMap the site build runs)
 //   workflow_run of a "deploy gg-*" workflow -> {type: 'deploy', worker, at, build, ok}
+//   any PR event also reconciles: this repo's PRs that D1 still has open but GitHub lists as closed get their real close/merge time
+//   (a missed event healed at the repo's next PR event, not the daily sweep; factory:flowbn1). Needs GITHUB_TOKEN (pull-requests: read).
 // Never fails the run: any error is logged and the step exits 0.
 import fs from 'node:fs';
 
@@ -47,16 +49,33 @@ export function statements(body, repo, now = new Date().toISOString()) {
   return S;
 }
 
-async function d1(token, stmts) {
+/** PR numbers D1 still has open that GitHub no longer lists as open (dbOpen, ghOpen: arrays of numbers). */
+export function staleOpen(dbOpen, ghOpen) { const g = new Set(ghOpen.map(Number)); return [...new Set(dbOpen.map(Number))].filter((n) => !g.has(n)); }
+
+async function d1db(token) {
   const api = (p, init = {}) => fetch('https://api.cloudflare.com/client/v4' + p, { ...init, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, signal: AbortSignal.timeout(15000) }).then((r) => r.json());
   const acct = (await api('/accounts')).result?.[0]?.id;
   const db = (await api(`/accounts/${acct}/d1/database?name=gg-telemetry`)).result?.find((d) => d.name === 'gg-telemetry')?.uuid;
-  if (!acct || !db) return 'no database';
-  for (const [sql, params = []] of stmts) {
-    const r = await api(`/accounts/${acct}/d1/database/${db}/query`, { method: 'POST', body: JSON.stringify({ sql, params }) });
-    if (!r.success) return `D1 error ${r.errors?.[0]?.code ?? '?'}`;
-  }
+  if (!acct || !db) return null;
+  return async (sql, params = []) => { const r = await api(`/accounts/${acct}/d1/database/${db}/query`, { method: 'POST', body: JSON.stringify({ sql, params }) }); if (!r.success) throw new Error(`D1 error ${r.errors?.[0]?.code ?? '?'}`); return r.result?.[0]?.results ?? []; };
+}
+
+async function d1(token, stmts) {
+  const q = await d1db(token); if (!q) return 'no database';
+  try { for (const [sql, params = []] of stmts) await q(sql, params); } catch (e) { return e.message; }
   return 'ok';
+}
+
+/** Heal missed closes: D1's open rows for this repo vs GitHub's open list; each stale one is fetched and written as a 'pr' event. */
+async function reconcile(token, repo, ghToken) {
+  const gh = (p) => fetch(`https://api.github.com/repos/${repo}${p}`, { headers: { authorization: `Bearer ${ghToken}`, accept: 'application/vnd.github+json', 'user-agent': 'factory-events' }, signal: AbortSignal.timeout(15000) }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`GitHub ${r.status}`))));
+  const q = await d1db(token); if (!q) return 'no database';
+  const dbOpen = (await q('SELECT n FROM gh_prs WHERE repo = ? AND closed IS NULL AND merged IS NULL', [repo])).map((r) => r.n);
+  if (!dbOpen.length) return 'nothing open';
+  const ghOpen = []; for (let p = 1; p <= 5; p++) { const a = await gh(`/pulls?state=open&per_page=100&page=${p}`); ghOpen.push(...a.map((x) => x.number)); if (a.length < 100) break; }
+  const stale = staleOpen(dbOpen, ghOpen).slice(0, 5); // 5: the job has 3 min, each call up to 15 s; the rest heal at the next event
+  for (const n of stale) { const body = await eventBody('pull_request', { pull_request: await gh(`/pulls/${n}`) }); for (const [sql, params] of statements(body, repo).slice(3)) await q(sql, params); }
+  return stale.length ? `healed ${stale.map((n) => `#${n}`).join(', ')}` : 'in step';
 }
 
 const isMain = process.argv[1] && new URL(import.meta.url).pathname === fs.realpathSync(process.argv[1]);
@@ -68,6 +87,9 @@ if (isMain) {
     if (!body) console.log('factory-events: nothing to send');
     else if (!token) console.log('factory-events: no CLOUDFLARE_API_TOKEN secret in this repo; the daily sweep covers it');
     else console.log(`factory-events: ${body.type} -> ${await d1(token, statements(body, process.env.GITHUB_REPOSITORY))}`);
+    if (body?.type === 'pr' && token && process.env.GITHUB_TOKEN) {
+      try { console.log(`factory-events: reconcile -> ${await reconcile(token, process.env.GITHUB_REPOSITORY, process.env.GITHUB_TOKEN)}`); } catch (e) { console.log(`factory-events: reconcile failed (${String(e.message).split('\n')[0]})`); }
+    }
   } catch (e) { console.log(`factory-events: failed (${String(e.message).split('\n')[0]})`); }
   process.exit(0);
 }
