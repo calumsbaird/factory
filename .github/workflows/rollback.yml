@@ -7,8 +7,7 @@ on:
       force: { description: "Force (needed when a secret changed since that version)", type: boolean, default: false }
 concurrency: { group: "rollback-factory-site", cancel-in-progress: false }   # never queued behind a deploy; cancel a running deploy run first
 permissions: { contents: read }
-env:
-  CLOUDFLARE_ACCOUNT_ID: f4f6a8db2360c1780a9f05091eff393a
+env:  # the account id comes from the token (rollout.mjs)
 jobs:
   rollback:
     runs-on: ubuntu-latest

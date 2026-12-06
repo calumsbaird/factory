@@ -8,8 +8,7 @@ on:
   workflow_dispatch:
 concurrency: { group: deploy-factory-site, cancel-in-progress: false }
 permissions: { contents: read }
-env:
-  CLOUDFLARE_ACCOUNT_ID: f4f6a8db2360c1780a9f05091eff393a
+env:  # the account id comes from the token (rollout.mjs)
   WRANGLER_VERSION: 4.171.0
 jobs:
   token:

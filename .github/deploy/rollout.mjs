@@ -12,16 +12,16 @@
 // version at 0% next to the live one, (3) run --smoke with CF_OVERRIDE (the Cloudflare-Workers-Version-Overrides value
 // that routes a request to the new version), (4) walk --stages, baking --bake seconds at each partial stage while
 // watching the new version's error rate, (5) 100%. Any failure puts the old version back at 100% and exits 1.
-// Partial stages run only when the csbaird.com zone has the version-affinity rule (a page and its hashed assets must
+// Partial stages run only when the zone in CF_AFFINITY_ZONE (a zone id) has the version-affinity rule (a page and its hashed assets must
 // come from one version); without it the rollout goes 0% (smoke) -> 100%.
-// Env: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, GITHUB_SHA, GITHUB_STEP_SUMMARY, WRANGLER (default "wrangler").
+// Env: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (optional: looked up when the token sees one account), CF_AFFINITY_ZONE
+// (optional zone id; unset = no partial stages), GITHUB_SHA, GITHUB_STEP_SUMMARY, WRANGLER (default "wrangler").
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 const API = "https://api.cloudflare.com/client/v4";
-const ZONE = "b6e583dbf994c5375ff41c0d4ff18830"; // csbaird.com
 const AFFINITY_HEADER = "cloudflare-workers-version-key";
 
 export function parseArgs(argv) {
@@ -74,9 +74,17 @@ async function cf(method, p, body, query = "") {
   return j;
 }
 
-function ctx(o) {
+async function account() {
+  if (env.CLOUDFLARE_ACCOUNT_ID) return;
+  const r = await cf("GET", "/accounts");
+  if (r.result.length !== 1) throw new Error(`the token sees ${r.result.length} accounts: set CLOUDFLARE_ACCOUNT_ID`);
+  env.CLOUDFLARE_ACCOUNT_ID = r.result[0].id; // wrangler, run later, reads it from the environment too
+}
+
+async function ctx(o) {
   if (!o.worker) throw new Error("--worker is required");
-  if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) throw new Error("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required");
+  if (!env.CLOUDFLARE_API_TOKEN) throw new Error("CLOUDFLARE_API_TOKEN is required");
+  await account();
   const base = `/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${o.worker}`;
   return {
     base,
@@ -89,8 +97,9 @@ function ctx(o) {
 }
 
 async function hasAffinity() {
+  if (!env.CF_AFFINITY_ZONE) { log("version affinity: CF_AFFINITY_ZONE not set"); return false; }
   try {
-    const r = await cf("GET", `/zones/${ZONE}/rulesets/phases/http_request_late_transform/entrypoint`);
+    const r = await cf("GET", `/zones/${env.CF_AFFINITY_ZONE}/rulesets/phases/http_request_late_transform/entrypoint`);
     return (r.result.rules ?? []).some((x) => x.enabled !== false && Object.keys(x.action_parameters?.headers ?? {}).some((h) => h.toLowerCase() === AFFINITY_HEADER));
   } catch (e) { log(`version affinity: cannot read the zone rule (${e.status ?? e.message}); treating it as absent`); return false; }
 }
@@ -128,7 +137,7 @@ function smoke(o, version) {
 }
 
 async function deployCmd(o) {
-  const c = ctx(o);
+  const c = await ctx(o);
   const before = (await c.deployments())[0];
   const old = stableVersion(before);
   if (!old) throw new Error(`${o.worker} has no deployment yet: deploy it once by hand first`);
@@ -173,7 +182,7 @@ async function stagesFor(o, c, neu, old, back) {
 
 /** After a cancelled or crashed run: a split deployment goes back to its bigger (old) version at 100%. */
 async function settleCmd(o) {
-  const c = ctx(o);
+  const c = await ctx(o);
   const cur = (await c.deployments())[0];
   if ((cur?.versions ?? []).length < 2) { log(`${o.worker} is not split; nothing to settle`); return; }
   const old = stableVersion(cur);
@@ -182,7 +191,7 @@ async function settleCmd(o) {
 }
 
 async function rollbackCmd(o) {
-  const c = ctx(o);
+  const c = await ctx(o);
   const deps = await c.deployments();
   const to = o.to || rollbackTarget(deps);
   if (!to) throw new Error("no earlier 100% deployment found; pass --to <version-id>");
@@ -192,7 +201,7 @@ async function rollbackCmd(o) {
 }
 
 async function statusCmd(o) {
-  for (const d of (await ctx(o).deployments()).slice(0, 5)) log(d.created_on, d.versions.map((v) => `${v.version_id}@${v.percentage}%`).join(" "), d.annotations?.["workers/message"] ?? "");
+  for (const d of (await (await ctx(o)).deployments()).slice(0, 5)) log(d.created_on, d.versions.map((v) => `${v.version_id}@${v.percentage}%`).join(" "), d.annotations?.["workers/message"] ?? "");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
