@@ -46,7 +46,9 @@ svg .wire{transition:stroke-width .25s}
 .hit.dim{opacity:.45}
 .hit.on .box{stroke-width:1.8}
 .hit.on .wire{stroke-width:2}
-.essay{padding:max(24px,6vh) 0 30vh}
+.essay{padding:max(24px,6vh) 0 12vh}
+.next{max-width:1100px;margin:0 auto;padding:32px max(4vw,16px) 56px;border-top:1px solid var(--line)}
+.next h2{margin-bottom:4px}
 .essay section{padding:20px 0 20px 22px;border-left:1px solid transparent;margin-bottom:12vh;scroll-margin-top:20vh;transition:border-color .25s}
 .essay section.on{border-left-color:var(--ink)}
 .essay section:last-child{margin-bottom:0}
@@ -70,7 +72,7 @@ svg .wire{transition:stroke-width .25s}
   .top{padding-top:16px}
   .lede{font-size:16px}
   h1{font-size:clamp(26px,8vw,34px)}
-  .essay{padding-top:4vh;padding-bottom:20vh}
+  .essay{padding-top:4vh;padding-bottom:8vh}
   .essay section{margin-bottom:12vh;scroll-margin-top:calc(min(42vw,190px) + 24px)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hit,.essay section,.prog span{transition:none}}
@@ -171,17 +173,17 @@ svg .wire{transition:stroke-width .25s}
         <li>This is where the next intent comes from, and what makes it better: they raise the quality of intent, not its quantity.</li>
       </ul>
     </section>
-    <section data-f="">
-      <h2>Where next</h2>
-      <div class="cards">
+  </article>
+</div>
+<section class="next">
+  <h2>Where next</h2>
+  <div class="cards">
         <a href="mission/"><b>Mission</b><span>The need, the problems, goals and measures.</span></a>
         <a href="inspiration/"><b>Inspiration</b><span>The ideas the design is built from.</span></a>
         <a href="examples/"><b>Examples</b><span>Ways to wire up a real factory.</span></a>
         <a href="levels/"><b>Maturity levels</b><span>Where a project sits today.</span></a>
       </div>
-    </section>
-  </article>
-</div>
+</section>
 
 <script>
 {
@@ -216,11 +218,13 @@ function activate(i){
 let lock=0;
 function onScroll(){
   if(Date.now()<lock)return;
-  const y=innerHeight*.4;let i=0;
+  const y=innerHeight*.4,max=document.documentElement.scrollHeight-innerHeight;let i=0;
   secs.forEach((s,j)=>{if(s.getBoundingClientRect().top<y)i=j});
-  activate(i);
   const e=document.getElementById('essay').getBoundingClientRect();
-  prog.style.width=Math.max(0,Math.min(100,(y-e.top)/e.height*100))+'%';
+  const start=scrollY+e.top-y,end=Math.max(start+1,Math.min(max,scrollY+e.bottom-innerHeight));let p=Math.max(0,Math.min(1,(scrollY-start)/(end-start)));
+  if(p>.99){p=1;i=secs.length-1}
+  activate(i);
+  prog.style.width=p*100+'%';
 }
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
 function go(id){const i=secs.findIndex(s=>s.dataset.f.split(' ')[0]===id);if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
