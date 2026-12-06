@@ -19,6 +19,7 @@
 ## 4. Measure flow and find the bottleneck
 - Timestamp every item at every stage: asked, started, reviewed, merged, live.
 - Wait time per stage and load per resource. The bottleneck is where work waits longest.
+- Size and quality of each flow: items per day, and the share redone, repeated or corrected. Human flows grow only with more hours; raise their quality instead.
 - Report the current bottleneck with its numbers.
 
 ## 5. Fix it and repeat
