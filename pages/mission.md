@@ -34,6 +34,26 @@ The human in the loop is the least reliable part of the system.
 - The constraint moves, and it's rarely where it feels like it is.
 - Without data on where work waits, effort goes to the wrong step.
 
+<figure class="fig">
+<svg class="arch" viewBox="0 0 400 130" role="img" aria-label="Three stages in a row. Five items wait in front of the middle stage, so it has the highest score: waiting count times age of the oldest"><defs><marker id="bn-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L9 5L1 9z" class="am"/></marker></defs><path d="M120 62L146 62" class="em" marker-end="url(#bn-m)"/><path d="M254 62L280 62" class="em" marker-end="url(#bn-m)"/><rect x="8" y="34" width="112" height="56" rx="6" class="nm"/><text x="64" y="58" text-anchor="middle" class="nt">Build</text><text x="64" y="76" text-anchor="middle" class="ns">1 waiting · 0.5 h</text><rect x="148" y="34" width="106" height="56" rx="6" class="nb"/><text x="201" y="58" text-anchor="middle" class="nt">Review</text><text x="201" y="76" text-anchor="middle" class="ns">5 waiting · 6 h</text><rect x="282" y="34" width="110" height="56" rx="6" class="nm"/><text x="337" y="58" text-anchor="middle" class="nt">Deploy</text><text x="337" y="76" text-anchor="middle" class="ns">0 waiting</text><text x="201" y="22" text-anchor="middle" class="el">score 5 × 6 = 30 item-hours</text><text x="201" y="112" text-anchor="middle" class="el">the bottleneck is where the score is highest</text></svg>
+<figcaption>Illustrative numbers. Review (red outline) is the bottleneck.</figcaption>
+</figure>
+
+#### How it is measured
+
+Every item gets a timestamp each time it enters a stage. For each stage, count what is waiting in front of it:
+
+| Measure | Meaning |
+|---|---|
+| Queue | Items waiting to enter the stage. |
+| Oldest wait | Age of the longest-waiting item. |
+| Median and p90 | Time items spend in the stage once started. |
+| **Score** | Queue × oldest wait, in item-hours. |
+
+- **The highest score is the bottleneck.** The product catches both a long queue and a stuck item. Use one rule everywhere, so the dashboard and any API name the same stage.
+- **Limits are warnings, not score.** Quotas such as CI minutes or an AI plan show as % used with a run-out date, because they cap every stage rather than queue in one.
+- **Re-measure.** Fixing the top stage moves the constraint, so the ranking changes ([Theory of constraints](../inspiration/theory-of-constraints/)).
+
 ### Messy bug reports
 
 - Reports arrive incomplete, vague or duplicated, and the easy response is a band-aid.
