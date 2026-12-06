@@ -73,7 +73,7 @@ async function reconcile(token, repo, ghToken) {
   const dbOpen = (await q('SELECT n FROM gh_prs WHERE repo = ? AND closed IS NULL AND merged IS NULL', [repo])).map((r) => r.n);
   if (!dbOpen.length) return 'nothing open';
   const ghOpen = []; for (let p = 1; p <= 5; p++) { const a = await gh(`/pulls?state=open&per_page=100&page=${p}`); ghOpen.push(...a.map((x) => x.number)); if (a.length < 100) break; }
-  const stale = staleOpen(dbOpen, ghOpen).slice(0, 20);
+  const stale = staleOpen(dbOpen, ghOpen).slice(0, 5); // 5: the job has 3 min, each call up to 15 s; the rest heal at the next event
   for (const n of stale) { const body = await eventBody('pull_request', { pull_request: await gh(`/pulls/${n}`) }); for (const [sql, params] of statements(body, repo).slice(3)) await q(sql, params); }
   return stale.length ? `healed ${stale.map((n) => `#${n}`).join(', ')}` : 'in step';
 }
