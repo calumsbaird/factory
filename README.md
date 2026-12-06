@@ -20,12 +20,3 @@ A framework for getting the most out of AI. A **factory** is anything that turns
 | [Inspiration](https://factory.csbaird.com/inspiration/) | The ideas it borrows: theory of constraints, Lean Startup, The Mom Test, five whys and more |
 | [Maturity levels](https://factory.csbaird.com/levels/) | Five levels, from the owner doing everything to a self-healing factory |
 | [Setup prompt](https://factory.csbaird.com/setup/) | One markdown file to paste into a project to start or improve a factory ([raw](prompt/factory-setup.md)) |
-
-## Build
-
-```sh
-npm ci
-npm run build   # pages/*.md + src/ → dist/
-```
-
-Static site on a Cloudflare Worker; see [DEPLOY.md](DEPLOY.md). Layout and editing rules: [CLAUDE.md](CLAUDE.md).
