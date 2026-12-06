@@ -230,6 +230,8 @@ function onScroll(){
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
 function go(id){const i=secs.findIndex(s=>s.dataset.f.split(' ')[0]===id);if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
 svg.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)go(g.dataset.id)});
+// A link can open the map at a part: factory.csbaird.com/#intent, #briefs and so on (the ids are the sections' data-f).
+const fromHash=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch{}if(h)go(h)};addEventListener('hashchange',fromHash);if(location.hash)requestAnimationFrame(fromHash);
 svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go(g.dataset.id)}});
 }
 </script>
