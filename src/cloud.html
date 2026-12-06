@@ -137,10 +137,11 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Log every ask; short results; decide instead of asking</td></tr></table>
     </section>
-    <section data-f="claude chat brief" data-z="claude">
+    <section data-f="claude chat brief stats" data-z="claude">
       <h2>Inside claude.ai: the project chat</h2>
       <ul>
         <li>A coordinator logs each ask, ranks it against the bottleneck, and starts a thread for it or defers it, in the same turn.</li>
+        <li>Stats come back from Cloudflare: every measure on this page lands there, so the coordinator ranks from data, not memory.</li>
         <li>Measure: ask to thread started; asks waiting. Collect: timestamps in a board file, and a check that fails any ask left without a decision.</li>
       </ul>
       <table class="lev"><tr><th>Size</th><td>More threads at once, up to the plan's limit</td></tr><tr><th>Quality</th><td>Self-contained briefs with acceptance checks</td></tr></table>
@@ -176,14 +177,6 @@ table.lev td{padding:3px 0}
         <li>Measure: deploy to first use of that build; reports a day; share you can act on. Collect: tag every session and report with its build.</li>
       </ul>
       <table class="lev"><tr><th>Size</th><td>Customers who already want it</td></tr><tr><th>Quality</th><td>Capture build, device and steps automatically</td></tr></table>
-    </section>
-    <section data-f="cf claude stats">
-      <h2>Find the bottleneck</h2>
-      <ul>
-        <li>Every measure lands in Cloudflare and flows back as stats. The flow where work waits longest sets the pace.</li>
-        <li>Machine flows can grow. Yours can't without more hours, so make what goes through them better.</li>
-        <li>Fix one, measure again, and expect the bottleneck to move.</li>
-      </ul>
     </section>
   </article>
 </div>
@@ -233,14 +226,15 @@ draw('z-claude',[
   {id:'modal',t:'Modal',s:'GPU jobs',k:'c',b:[6,112,100,44]},
   {id:'chat',t:'Project chat',s:'coordinator: logs, ranks, briefs',k:'m',b:[145,30,230,46]},
   {id:'threads',t:'Threads',s:'one coding session per task',k:'m',stack:1,b:[145,108,222,46]},
-  {id:'github',t:'GitHub',k:'g',b:[414,92,100,30]},
-  {id:'cf',t:'Cloudflare',k:'g',b:[414,140,100,30]}],[
+  {id:'cf',t:'Cloudflare',k:'g',b:[414,30,100,100]},
+  {id:'github',t:'GitHub',k:'g',b:[414,140,100,30]}],[
   {id:'intent',k:'h',t:'Asks',d:'M106 50H141',l:[124,40]},
   {id:'brief',k:'m',t:'One brief each',d:'M260 76V104',l:[266,90],a:'start'},
   {id:'jobs',k:'m',t:'Jobs',d:'M145 124H110',l:[124,114]},
   {id:'results',k:'m',t:'Results',d:'M106 144H141',l:[124,166]},
-  {id:'code',k:'m',t:'Code',d:'M375 120H410',l:[392,108]},
-  {id:'assets',k:'m',t:'Assets',d:'M375 146V155H410',l:[392,164]}],frame('claude.ai project'));
+  {id:'stats',k:'m',t:'Stats',d:'M414 53H379',l:[396,43]},
+  {id:'assets',k:'m',t:'Assets',d:'M383 118H410',l:[396,108]},
+  {id:'code',k:'m',t:'Code',d:'M383 146V155H410',l:[396,166]}],frame('claude.ai project'));
 // Inside Cloudflare.
 draw('z-cf',[
   {id:'github',t:'GitHub',k:'g',b:[6,28,100,40]},
@@ -270,7 +264,7 @@ const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,MS=900;
 let zcur='',zp=0,want='',raf=0,last=0;
 function render(){
   const e=ease(zp),a=Math.max(0,Math.min(1,(e-.2)/.6));
-  if(!zcur){vb(map,FULL);map.style.opacity=1;map.inert=false;return}
+  if(!zcur){vb(map,FULL);map.style.opacity=1;map.inert=false;for(const el of Object.values(Z)){el.style.opacity=0;el.style.pointerEvents='none';el.inert=true}return}
   const V1=box(zcur),V=FULL.map((v,i)=>v+(V1[i]-v)*e),k=520/V1[2];
   vb(map,V);
   for(const [id,el] of Object.entries(Z)){const on=id===zcur;
@@ -315,7 +309,7 @@ function onScroll(){
 }
 Object.values(Z).forEach(z=>z.inert=true);
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
-function go(id){const i=secs.findIndex(s=>s.dataset.f.split(' ').includes(id)||s.dataset.z===id);if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
+function go(id){let i=secs.findIndex(s=>s.dataset.z===id);if(i<0)i=secs.findIndex(s=>s.dataset.f.split(' ').includes(id));if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
 const fig=document.getElementById('fig');
 fig.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)go(g.dataset.id)});
 fig.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go(g.dataset.id)}});
