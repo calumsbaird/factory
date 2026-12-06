@@ -79,10 +79,7 @@ svg .wire{transition:stroke-width .25s}
 <!--NAVCSS-->
 
 .fig{position:relative}
-.layer{transition:opacity .25s}
 .zoom{position:absolute;inset:0;opacity:0;pointer-events:none}
-.zoom.show{opacity:1;pointer-events:auto}
-#map.off{opacity:0;pointer-events:none}
 svg .ft{font:600 9.5px Inter,system-ui,sans-serif;fill:var(--mac);letter-spacing:.06em;text-transform:uppercase;stroke:none}
 svg .nt.g{fill:var(--mute)}
 .crumb{font-size:14px;margin:0 0 8px}
@@ -91,7 +88,6 @@ table.lev th{text-align:left;font-weight:500;color:var(--mute);padding:3px 14px 
 table.lev td{padding:3px 0}
 @media(min-width:821px){.layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 @media(max-width:820px){svg .ft{font-size:12px}svg .nt{font-size:13px}svg text{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.layer{transition:none}}
 </style>
 </head>
 <body>
@@ -141,7 +137,7 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Log every ask; short results; decide instead of asking</td></tr></table>
     </section>
-    <section data-f="chat brief" data-z="claude">
+    <section data-f="claude chat brief" data-z="claude">
       <h2>Inside claude.ai: the project chat</h2>
       <ul>
         <li>A coordinator logs each ask, ranks it against the bottleneck, and starts a thread for it or defers it, in the same turn.</li>
@@ -149,7 +145,7 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>More threads at once, up to the plan's limit</td></tr><tr><th>Quality</th><td>Self-contained briefs with acceptance checks</td></tr></table>
     </section>
-    <section data-f="threads modal jobs results code assets" data-z="claude">
+    <section data-f="claude threads modal jobs results code assets" data-z="claude">
       <h2>Threads and GPU jobs</h2>
       <ul>
         <li>Each thread is one cloud coding session for one task. It writes code, runs tests and sends GPU jobs to Modal.</li>
@@ -166,7 +162,7 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>Faster checks; jobs in parallel</td></tr><tr><th>Quality</th><td>Smoke tests; gradual rollout</td></tr></table>
     </section>
-    <section data-f="workers d1 r2 access rw files" data-z="cf">
+    <section data-f="cf workers d1 r2 access rw files" data-z="cf">
       <h2>Inside Cloudflare</h2>
       <ul>
         <li>Workers serve the sites and APIs. D1 holds usage, bug reports and the factory's own measurements. R2 holds assets and screenshots. Access keeps your private pages private.</li>
@@ -267,23 +263,44 @@ draw('z-cf',[
 const map=document.getElementById('map'),Z={claude:document.getElementById('z-claude'),cf:document.getElementById('z-cf')};
 const FULL=[0,0,520,180],box=id=>{const r=map.querySelector(`[data-id="${id}"] .box`);const x=+r.getAttribute('x'),w=+r.getAttribute('width'),y=+r.getAttribute('y'),h=+r.getAttribute('height');
   const vh=h/F[3]*180,vw=vh*520/180;return[x+w/2-vw/2,y+h/2-vh/2-(F[1]+F[3]/2-90)*vh/180,vw,vh]};
-const setVB=v=>map.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));
-const tween=(a,b,ms)=>new Promise(res=>{if(reduce){setVB(b);return res()}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-(-2*p+2)**2/2;setVB(a.map((v,i)=>v+(b[i]-v)*e));p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
-const fade=(el,on)=>new Promise(res=>{el===map?el.classList.toggle('off',!on):el.classList.toggle('show',on);el.inert=!on;setTimeout(res,reduce?0:260)});
-let zcur='',want='',busy=false;
-async function zoomTo(z){want=z;if(busy)return;busy=true;
-  while(zcur!==want){
-    if(zcur){await Promise.all([fade(Z[zcur],false),fade(map,true)]);const from=box(zcur);zcur='';await tween(from,FULL,420)}
-    else{const t=want;await tween(FULL,box(t),420);await Promise.all([fade(Z[t],true),fade(map,false)]);zcur=t}
-  }busy=false}
+// One continuous move: the overview flies into the part's box while the inside, drawn in the
+// same place, grows with it and fades in. It can reverse mid-way when the reader scrolls back.
+const vb=(el,v)=>el.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,MS=900;
+let zcur='',zp=0,want='',raf=0,last=0;
+function render(){
+  const e=ease(zp),a=Math.max(0,Math.min(1,(e-.2)/.6));
+  if(!zcur){vb(map,FULL);map.style.opacity=1;map.inert=false;return}
+  const V1=box(zcur),V=FULL.map((v,i)=>v+(V1[i]-v)*e),k=520/V1[2];
+  vb(map,V);
+  for(const [id,el] of Object.entries(Z)){const on=id===zcur;
+    if(on)vb(el,[(V[0]-V1[0])*k,(V[1]-V1[1])*k,V[2]*k,V[3]*k]);
+    el.style.opacity=on?a:0;el.style.pointerEvents=on&&a>.5?'auto':'none';el.inert=!(on&&a>.5)}
+  map.style.opacity=1-a;map.inert=a>.5;
+}
+function step(t){
+  const dt=Math.min(64,t-(last||t));last=t;
+  const target=zcur&&zcur===want?1:0;
+  if(!zcur&&want){zcur=want}
+  else{zp=reduce?target:zp+Math.sign(target-zp)*Math.min(Math.abs(target-zp),dt/MS);
+    if(zp===0&&zcur!==want){zcur=want;if(pend){hl(pend);pend=null}}}
+  render();
+  if(zcur===want&&zp===(want?1:0)){raf=0;last=0;if(!want)render();return}
+  raf=requestAnimationFrame(step);
+}
+function zoomTo(z){want=z;if(!raf)raf=requestAnimationFrame(step)}
 const hits=()=>[...document.querySelectorAll('#fig .hit')];
 let cur=-1;
+let pend=null;
+const hl=f=>hits().forEach(h=>{const on=f.includes(h.dataset.id);h.classList.toggle('on',on);h.classList.toggle('dim',f.length>0&&!on)});
 function activate(i){
   if(i===cur)return;cur=i;
   const f=(secs[i]?.dataset.f||'').split(' ').filter(Boolean);
   secs.forEach((s,j)=>s.classList.toggle('on',j===i));
-  hits().forEach(h=>{const on=f.includes(h.dataset.id);h.classList.toggle('on',on);h.classList.toggle('dim',f.length>0&&!on)});
-  zoomTo(secs[i]?.dataset.z||'');
+  const z=secs[i]?.dataset.z||'';
+  // Leaving a zoomed part: zoom all the way out first, then light up the next stage.
+  if(zcur&&z!==zcur)pend=f;else{pend=null;hl(f)}
+  zoomTo(z);
 }
 let lock=0;
 function onScroll(){
