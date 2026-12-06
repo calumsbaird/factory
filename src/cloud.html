@@ -79,10 +79,7 @@ svg .wire{transition:stroke-width .25s}
 <!--NAVCSS-->
 
 .fig{position:relative}
-.layer{transition:opacity .25s}
 .zoom{position:absolute;inset:0;opacity:0;pointer-events:none}
-.zoom.show{opacity:1;pointer-events:auto}
-#map.off{opacity:0;pointer-events:none}
 svg .ft{font:600 9.5px Inter,system-ui,sans-serif;fill:var(--mac);letter-spacing:.06em;text-transform:uppercase;stroke:none}
 svg .nt.g{fill:var(--mute)}
 .crumb{font-size:14px;margin:0 0 8px}
@@ -91,7 +88,6 @@ table.lev th{text-align:left;font-weight:500;color:var(--mute);padding:3px 14px 
 table.lev td{padding:3px 0}
 @media(min-width:821px){.layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 @media(max-width:820px){svg .ft{font-size:12px}svg .nt{font-size:13px}svg text{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.layer{transition:none}}
 </style>
 </head>
 <body>
@@ -133,7 +129,7 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Ask about their last week, not your idea</td></tr></table>
     </section>
-    <section data-f="intent briefs">
+    <section data-f="operator claude intent briefs">
       <h2>Asks and results</h2>
       <ul>
         <li>You type asks into one chat and read results back. Both cost your attention.</li>
@@ -141,15 +137,16 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Log every ask; short results; decide instead of asking</td></tr></table>
     </section>
-    <section data-f="chat brief" data-z="claude">
+    <section data-f="claude chat brief stats" data-z="claude">
       <h2>Inside claude.ai: the project chat</h2>
       <ul>
         <li>A coordinator logs each ask, ranks it against the bottleneck, and starts a thread for it or defers it, in the same turn.</li>
+        <li>Stats come back from Cloudflare: every measure on this page lands there, so the coordinator ranks from data, not memory.</li>
         <li>Measure: ask to thread started; asks waiting. Collect: timestamps in a board file, and a check that fails any ask left without a decision.</li>
       </ul>
       <table class="lev"><tr><th>Size</th><td>More threads at once, up to the plan's limit</td></tr><tr><th>Quality</th><td>Self-contained briefs with acceptance checks</td></tr></table>
     </section>
-    <section data-f="threads modal jobs results code assets" data-z="claude">
+    <section data-f="claude threads modal jobs results code assets" data-z="claude">
       <h2>Threads and GPU jobs</h2>
       <ul>
         <li>Each thread is one cloud coding session for one task. It writes code, runs tests and sends GPU jobs to Modal.</li>
@@ -166,28 +163,20 @@ table.lev td{padding:3px 0}
       </ul>
       <table class="lev"><tr><th>Size</th><td>Faster checks; jobs in parallel</td></tr><tr><th>Quality</th><td>Smoke tests; gradual rollout</td></tr></table>
     </section>
-    <section data-f="workers d1 r2 access rw files" data-z="cf">
+    <section data-f="cf workers d1 r2 access rw files" data-z="cf">
       <h2>Inside Cloudflare</h2>
       <ul>
         <li>Workers serve the sites and APIs. D1 holds usage, bug reports and the factory's own measurements. R2 holds assets and screenshots. Access keeps your private pages private.</li>
         <li>Measure: errors per version; time from an asset's write to its first use.</li>
       </ul>
     </section>
-    <section data-f="product feedback">
+    <section data-f="customer product feedback">
       <h2>Customers</h2>
       <ul>
         <li>They use it and report what breaks, messy and incomplete.</li>
         <li>Measure: deploy to first use of that build; reports a day; share you can act on. Collect: tag every session and report with its build.</li>
       </ul>
       <table class="lev"><tr><th>Size</th><td>Customers who already want it</td></tr><tr><th>Quality</th><td>Capture build, device and steps automatically</td></tr></table>
-    </section>
-    <section data-f="stats">
-      <h2>Find the bottleneck</h2>
-      <ul>
-        <li>Every measure lands in Cloudflare and flows back as stats. The flow where work waits longest sets the pace.</li>
-        <li>Machine flows can grow. Yours can't without more hours, so make what goes through them better.</li>
-        <li>Fix one, measure again, and expect the bottleneck to move.</li>
-      </ul>
     </section>
   </article>
 </div>
@@ -237,14 +226,15 @@ draw('z-claude',[
   {id:'modal',t:'Modal',s:'GPU jobs',k:'c',b:[6,112,100,44]},
   {id:'chat',t:'Project chat',s:'coordinator: logs, ranks, briefs',k:'m',b:[145,30,230,46]},
   {id:'threads',t:'Threads',s:'one coding session per task',k:'m',stack:1,b:[145,108,222,46]},
-  {id:'github',t:'GitHub',k:'g',b:[414,92,100,30]},
-  {id:'cf',t:'Cloudflare',k:'g',b:[414,140,100,30]}],[
+  {id:'cf',t:'Cloudflare',k:'g',b:[414,30,100,100]},
+  {id:'github',t:'GitHub',k:'g',b:[414,140,100,30]}],[
   {id:'intent',k:'h',t:'Asks',d:'M106 50H141',l:[124,40]},
   {id:'brief',k:'m',t:'One brief each',d:'M260 76V104',l:[266,90],a:'start'},
   {id:'jobs',k:'m',t:'Jobs',d:'M145 124H110',l:[124,114]},
   {id:'results',k:'m',t:'Results',d:'M106 144H141',l:[124,166]},
-  {id:'code',k:'m',t:'Code',d:'M375 120H410',l:[392,108]},
-  {id:'assets',k:'m',t:'Assets',d:'M375 146V155H410',l:[392,164]}],frame('claude.ai project'));
+  {id:'stats',k:'m',t:'Stats',d:'M414 53H379',l:[396,43]},
+  {id:'assets',k:'m',t:'Assets',d:'M383 118H410',l:[396,108]},
+  {id:'code',k:'m',t:'Code',d:'M383 146V155H410',l:[396,166]}],frame('claude.ai project'));
 // Inside Cloudflare.
 draw('z-cf',[
   {id:'github',t:'GitHub',k:'g',b:[6,28,100,40]},
@@ -267,23 +257,44 @@ draw('z-cf',[
 const map=document.getElementById('map'),Z={claude:document.getElementById('z-claude'),cf:document.getElementById('z-cf')};
 const FULL=[0,0,520,180],box=id=>{const r=map.querySelector(`[data-id="${id}"] .box`);const x=+r.getAttribute('x'),w=+r.getAttribute('width'),y=+r.getAttribute('y'),h=+r.getAttribute('height');
   const vh=h/F[3]*180,vw=vh*520/180;return[x+w/2-vw/2,y+h/2-vh/2-(F[1]+F[3]/2-90)*vh/180,vw,vh]};
-const setVB=v=>map.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));
-const tween=(a,b,ms)=>new Promise(res=>{if(reduce){setVB(b);return res()}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-(-2*p+2)**2/2;setVB(a.map((v,i)=>v+(b[i]-v)*e));p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
-const fade=(el,on)=>new Promise(res=>{el===map?el.classList.toggle('off',!on):el.classList.toggle('show',on);el.inert=!on;setTimeout(res,reduce?0:260)});
-let zcur='',want='',busy=false;
-async function zoomTo(z){want=z;if(busy)return;busy=true;
-  while(zcur!==want){
-    if(zcur){await Promise.all([fade(Z[zcur],false),fade(map,true)]);const from=box(zcur);zcur='';await tween(from,FULL,420)}
-    else{const t=want;await tween(FULL,box(t),420);await Promise.all([fade(Z[t],true),fade(map,false)]);zcur=t}
-  }busy=false}
+// One continuous move: the overview flies into the part's box while the inside, drawn in the
+// same place, grows with it and fades in. It can reverse mid-way when the reader scrolls back.
+const vb=(el,v)=>el.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,MS=900;
+let zcur='',zp=0,want='',raf=0,last=0;
+function render(){
+  const e=ease(zp),a=Math.max(0,Math.min(1,(e-.2)/.6));
+  if(!zcur){vb(map,FULL);map.style.opacity=1;map.inert=false;for(const el of Object.values(Z)){el.style.opacity=0;el.style.pointerEvents='none';el.inert=true}return}
+  const V1=box(zcur),V=FULL.map((v,i)=>v+(V1[i]-v)*e),k=520/V1[2];
+  vb(map,V);
+  for(const [id,el] of Object.entries(Z)){const on=id===zcur;
+    if(on)vb(el,[(V[0]-V1[0])*k,(V[1]-V1[1])*k,V[2]*k,V[3]*k]);
+    el.style.opacity=on?a:0;el.style.pointerEvents=on&&a>.5?'auto':'none';el.inert=!(on&&a>.5)}
+  map.style.opacity=1-a;map.inert=a>.5;
+}
+function step(t){
+  const dt=Math.min(64,t-(last||t));last=t;
+  const target=zcur&&zcur===want?1:0;
+  if(!zcur&&want){zcur=want}
+  else{zp=reduce?target:zp+Math.sign(target-zp)*Math.min(Math.abs(target-zp),dt/MS);
+    if(zp===0&&zcur!==want){zcur=want;if(pend){hl(pend);pend=null}}}
+  render();
+  if(zcur===want&&zp===(want?1:0)){raf=0;last=0;if(!want)render();return}
+  raf=requestAnimationFrame(step);
+}
+function zoomTo(z){want=z;if(!raf)raf=requestAnimationFrame(step)}
 const hits=()=>[...document.querySelectorAll('#fig .hit')];
 let cur=-1;
+let pend=null;
+const hl=f=>hits().forEach(h=>{const on=f.includes(h.dataset.id);h.classList.toggle('on',on);h.classList.toggle('dim',f.length>0&&!on)});
 function activate(i){
   if(i===cur)return;cur=i;
   const f=(secs[i]?.dataset.f||'').split(' ').filter(Boolean);
   secs.forEach((s,j)=>s.classList.toggle('on',j===i));
-  hits().forEach(h=>{const on=f.includes(h.dataset.id);h.classList.toggle('on',on);h.classList.toggle('dim',f.length>0&&!on)});
-  zoomTo(secs[i]?.dataset.z||'');
+  const z=secs[i]?.dataset.z||'';
+  // Leaving a zoomed part: zoom all the way out first, then light up the next stage.
+  if(zcur&&z!==zcur)pend=f;else{pend=null;hl(f)}
+  zoomTo(z);
 }
 let lock=0;
 function onScroll(){
@@ -298,7 +309,7 @@ function onScroll(){
 }
 Object.values(Z).forEach(z=>z.inert=true);
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
-function go(id){const i=secs.findIndex(s=>s.dataset.f.split(' ').includes(id)||s.dataset.z===id);if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
+function go(id){let i=secs.findIndex(s=>s.dataset.z===id);if(i<0)i=secs.findIndex(s=>s.dataset.f.split(' ').includes(id));if(i<0)return;activate(i);lock=Date.now()+900;secs[i].scrollIntoView({block:'start'});setTimeout(onScroll,950)}
 const fig=document.getElementById('fig');
 fig.addEventListener('click',ev=>{const g=ev.target.closest('.hit');if(g)go(g.dataset.id)});
 fig.addEventListener('keydown',ev=>{const g=ev.target.closest('.hit');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go(g.dataset.id)}});
