@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // HTTP smoke for one Worker version (used by rollout.mjs; doc factory/deploy/ci.md). Same copies as rollout.mjs.
-//   node smoke-http.mjs --host game.csbaird.com [--marker /__version.txt=<text>] "/=200" "/og.png=200:image/png" "/api/bugs=401" ...
+//   node smoke-http.mjs --host example.com [--marker /__version.txt=<text>] "/=200" "/og.png=200:image/png" "/api/bugs=401" ...
 // Every request carries Cloudflare-Workers-Version-Overrides: $CF_OVERRIDE when it is set, so it reaches the version
 // under test even at 0%. --marker first waits (up to 120 s, while the deployment spreads) until the path's body equals
 // the text: proof that the override reached the new version. A check is path=status[|status...][:content-type prefix].
