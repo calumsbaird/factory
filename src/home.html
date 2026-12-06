@@ -26,6 +26,7 @@ a:hover{text-decoration-color:currentColor}
 .lede{font-size:17px;font-weight:300;color:var(--mute);max-width:56ch;margin:12px 0 0}
 .layout{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(24px,4vw,56px)}
 .figcol{position:sticky;top:0;align-self:start;padding-top:max(24px,6vh)}
+@media(min-width:821px){.figcol{height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 0}}
 .fig svg{display:block;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:var(--mute);margin-top:10px}
 .legend span{display:inline-flex;align-items:center;gap:8px}

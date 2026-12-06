@@ -26,6 +26,7 @@ a:hover{text-decoration-color:currentColor}
 .lede{font-size:17px;font-weight:300;color:var(--mute);max-width:56ch;margin:12px 0 0}
 .layout{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(24px,4vw,56px)}
 .figcol{position:sticky;top:0;align-self:start;padding-top:max(24px,6vh)}
+@media(min-width:821px){.figcol{height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 0}}
 .fig svg{display:block;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:var(--mute);margin-top:10px}
 .legend span{display:inline-flex;align-items:center;gap:8px}
@@ -83,6 +84,10 @@ svg .wire{transition:stroke-width .25s}
 svg .ft{font:600 9.5px Inter,system-ui,sans-serif;fill:var(--mac);letter-spacing:.06em;text-transform:uppercase;stroke:none}
 svg .nt.g{fill:var(--mute)}
 .crumb{font-size:14px;margin:0 0 8px}
+p.mh{font-size:12px;font-weight:500;letter-spacing:.03em;text-transform:uppercase;color:var(--mac);margin:12px 0 6px}
+ul.ms{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+ul.ms li{margin:0;font-size:13.5px;line-height:1.4;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+p.col{font-size:13.5px;color:var(--mute);margin:8px 0 0;max-width:60ch}
 table.lev{border-collapse:collapse;font-size:14px;margin:10px 0 0;max-width:60ch}
 table.lev th{text-align:left;font-weight:500;color:var(--mute);padding:3px 14px 3px 0;vertical-align:top;white-space:nowrap}
 table.lev td{padding:3px 0}
@@ -117,7 +122,7 @@ table.lev td{padding:3px 0}
       <h2>Five parts</h2>
       <ul>
         <li>You, claude.ai, GitHub, Cloudflare and your customers. Two of them open up into more parts as you scroll.</li>
-        <li>Every flow has a size (how much it carries a day) and a quality (how much of it is right first time). Each section says how to measure the flow, and which levers move each.</li>
+        <li>Every flow has a size (how much it carries a day) and a quality (how much of it is right first time). Each section lists what to measure, so you can tell which part is the constraint, and the levers that move size and quality.</li>
       </ul>
     </section>
     <section data-f="operator customer talk">
@@ -125,16 +130,20 @@ table.lev td{padding:3px 0}
       <ul>
         <li>You hold the need and the decisions only you can make. Your hours are fixed.</li>
         <li>Conversations are the one flow worth spending yourself on: they make your intent right.</li>
-        <li>Measure: conversations a week; share of shipped work customers use or ask for again.</li>
       </ul>
+      <p class="mh">Measure</p>
+      <ul class="ms"><li>conversations a week</li><li>share of shipped work used again</li></ul>
+      <p class="col">Collect: a line in the ask log per conversation; usage of each shipped change from the product's own analytics.</p>
       <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Ask about their last week, not your idea</td></tr></table>
     </section>
     <section data-f="operator claude intent briefs">
       <h2>Asks and results</h2>
       <ul>
         <li>You type asks into one chat and read results back. Both cost your attention.</li>
-        <li>Measure: ask to decision time; words you read per word you write; questions put to you a day.</li>
       </ul>
+      <p class="mh">Measure</p>
+      <ul class="ms"><li>ask → decision</li><li>words read per word written</li><li>questions to you a day</li><li>time sessions wait on your approval</li></ul>
+      <p class="col">Collect: asks and decisions with timestamps; a hook on every permission prompt.</p>
       <table class="lev"><tr><th>Size</th><td>More of your hours</td></tr><tr><th>Quality</th><td>Log every ask; short results; decide instead of asking</td></tr></table>
     </section>
     <section data-f="claude chat brief stats" data-z="claude">
@@ -142,40 +151,51 @@ table.lev td{padding:3px 0}
       <ul>
         <li>A coordinator logs each ask, ranks it against the bottleneck, and starts a thread for it or defers it, in the same turn.</li>
         <li>Stats come back from Cloudflare: every measure on this page lands there, so the coordinator ranks from data, not memory.</li>
-        <li>Measure: ask to thread started; asks waiting. Collect: timestamps in a board file, and a check that fails any ask left without a decision.</li>
       </ul>
+      <p class="mh">Measure</p>
+      <ul class="ms"><li>asks waiting · oldest age</li><li>ask → thread started</li><li>threads running vs the cap</li><li>coordinator context size</li></ul>
+      <p class="col">Collect: timestamps in a board file, and a check that fails any ask left without a decision.</p>
       <table class="lev"><tr><th>Size</th><td>More threads at once, up to the plan's limit</td></tr><tr><th>Quality</th><td>Self-contained briefs with acceptance checks</td></tr></table>
     </section>
-    <section data-f="claude threads modal jobs results code assets" data-z="claude">
+    <section data-f="claude threads plan tokens modal jobs results code assets" data-z="claude">
       <h2>Threads and GPU jobs</h2>
       <ul>
         <li>Each thread is one cloud coding session for one task. It writes code, runs tests and sends GPU jobs to Modal.</li>
+        <li>Every thread draws tokens from one plan. When its limit runs out, every thread pauses: that is how you tell the plan is the constraint.</li>
         <li>Results come back to the thread, which keeps what works: code goes to GitHub, assets straight to Cloudflare.</li>
-        <li>Measure: start to PR, split into agent, build and test, and waiting; GPU queue and run time. Collect: a session hook at the end of every turn; a wrapper that logs each job's submit and finish.</li>
       </ul>
+      <p class="mh">Measure</p>
+      <ul class="ms"><li>tokens per task</li><li>plan used this window</li><li>time paused on limits</li><li>start → PR: agent · build and test · waiting</li><li>GPU queue · run · cost</li></ul>
+      <p class="col">Collect: a session hook at the end of every turn (task, tokens, times), summed per limit window, plus every limit error it sees; a wrapper that logs each job's submit and finish.</p>
       <table class="lev"><tr><th>Size</th><td>More sessions, a bigger plan, more GPUs</td></tr><tr><th>Quality</th><td>A fresh reviewer; tests; small runs before big ones</td></tr></table>
     </section>
     <section data-f="github code deploys">
       <h2>GitHub: code only</h2>
       <ul>
         <li>Pull requests, checks and merges. A merge deploys a new version from a workflow: smoke test, gradual rollout, automatic revert.</li>
-        <li>Measure: PR to merge; merge to live; reverts. Collect: the workflow posts each PR and deploy event to the factory's database.</li>
       </ul>
+      <p class="mh">Measure</p>
+      <ul class="ms"><li>PR → merge</li><li>check time · reruns</li><li>merge → live</li><li>reverts</li></ul>
+      <p class="col">Collect: the workflow posts each PR, check and deploy event to the factory's database.</p>
       <table class="lev"><tr><th>Size</th><td>Faster checks; jobs in parallel</td></tr><tr><th>Quality</th><td>Smoke tests; gradual rollout</td></tr></table>
     </section>
     <section data-f="cf workers d1 r2 access rw files" data-z="cf">
       <h2>Inside Cloudflare</h2>
       <ul>
         <li>Workers serve the sites and APIs. D1 holds usage, bug reports and the factory's own measurements. R2 holds assets and screenshots. Access keeps your private pages private.</li>
-        <li>Measure: errors per version; time from an asset's write to its first use.</li>
       </ul>
+      <p class="mh">Measure</p>
+      <ul class="ms"><li>errors per version</li><li>requests and storage vs quota</li><li>asset write → first use</li><li>cost a month</li></ul>
+      <p class="col">Collect: Cloudflare's analytics and billing, read on a schedule by a Worker cron.</p>
     </section>
     <section data-f="customer product feedback">
       <h2>Customers</h2>
       <ul>
         <li>They use it and report what breaks, messy and incomplete.</li>
-        <li>Measure: deploy to first use of that build; reports a day; share you can act on. Collect: tag every session and report with its build.</li>
       </ul>
+      <p class="mh">Measure</p>
+      <ul class="ms"><li>sessions a day</li><li>deploy → first use of that build</li><li>reports a day · share you can act on</li></ul>
+      <p class="col">Collect: tag every session and report with its build.</p>
       <table class="lev"><tr><th>Size</th><td>Customers who already want it</td></tr><tr><th>Quality</th><td>Capture build, device and steps automatically</td></tr></table>
     </section>
   </article>
@@ -224,15 +244,17 @@ const frame=t=>`<rect x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}" r
 draw('z-claude',[
   {id:'operator',t:'You',k:'g',b:[6,30,100,40]},
   {id:'modal',t:'Modal',s:'GPU jobs',k:'c',b:[6,112,100,44]},
-  {id:'chat',t:'Project chat',s:'coordinator: logs, ranks, briefs',k:'m',b:[145,30,230,46]},
+  {id:'chat',t:'Project chat',s:'coordinator: ranks, briefs',k:'m',b:[145,30,150,46]},
+  {id:'plan',t:'Plan',s:'token limit',k:'c',b:[305,30,70,46]},
   {id:'threads',t:'Threads',s:'one coding session per task',k:'m',stack:1,b:[145,108,222,46]},
   {id:'cf',t:'Cloudflare',k:'g',b:[414,30,100,100]},
   {id:'github',t:'GitHub',k:'g',b:[414,140,100,30]}],[
   {id:'intent',k:'h',t:'Asks',d:'M106 50H141',l:[124,40]},
-  {id:'brief',k:'m',t:'One brief each',d:'M260 76V104',l:[266,90],a:'start'},
+  {id:'brief',k:'m',t:'Briefs',d:'M220 76V104',l:[226,90],a:'start'},
+  {id:'tokens',k:'m',t:'Tokens',d:'M340 76V104',l:[346,90],a:'start'},
   {id:'jobs',k:'m',t:'Jobs',d:'M145 124H110',l:[124,114]},
   {id:'results',k:'m',t:'Results',d:'M106 144H141',l:[124,166]},
-  {id:'stats',k:'m',t:'Stats',d:'M414 53H379',l:[396,43]},
+  {id:'stats',k:'m',t:'Stats',d:'M464 30V16H240V26',l:[352,16]},
   {id:'assets',k:'m',t:'Assets',d:'M383 118H410',l:[396,108]},
   {id:'code',k:'m',t:'Code',d:'M383 146V155H410',l:[396,166]}],frame('claude.ai project'));
 // Inside Cloudflare.
