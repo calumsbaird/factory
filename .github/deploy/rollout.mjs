@@ -104,7 +104,7 @@ async function hasAffinity() {
   } catch (e) {
     // The deploy token has no Zone Transform Rules Read scope (403). CF_AFFINITY_ASSUMED=1 says the rule is known to exist
     // (csbaird.com rule worker_version_affinity, added 2026-12-07; factory/deploy/fast-ship.md), so partial stages run.
-    if (env.CF_AFFINITY_ASSUMED === "1" && (e.status === 401 || e.status === 403)) { // a 404 still means the rule is gone log(`version affinity: cannot read the zone rule (${e.status ?? e.message}); CF_AFFINITY_ASSUMED=1, using partial stages`); return true; }
+    if (env.CF_AFFINITY_ASSUMED === "1" && (e.status === 401 || e.status === 403)) { /* a 404 still means the rule is gone */ log(`version affinity: cannot read the zone rule (${e.status ?? e.message}); CF_AFFINITY_ASSUMED=1, using partial stages`); return true; }
     log(`version affinity: cannot read the zone rule (${e.status ?? e.message}); treating it as absent`); return false;
   }
 }
