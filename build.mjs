@@ -43,7 +43,8 @@ function labelTables(html) {
 
 // Sections: split a page's top-level HTML into <section class="sn"> blocks at each h2, h3, figure and
 // list intro ("…:" paragraph), so wide screens can show one block per screen with a gentle snap.
-// A heading block with little under it joins the next one. Pages with nested structure (levels, setup) are left whole.
+// A heading block with little under it joins the next one. Pages with nested structure (levels, setup) are left whole,
+// and Mission stays one continuous document.
 function sections(html) {
   if (/class="lvl"|class="mdview"/.test(html)) return html;
   const parts = html.split(/(?=<h[23][\s>]|<figure[\s>]|<p>(?:(?!<\/p>)[\s\S])*?:<\/p>\s*<ul>)/);
@@ -84,7 +85,7 @@ function render(file, cur, title, root, out) {
 <body>
 ${nav(cur, root)}
 <main class="wrap doc">
-${sections(html)}
+${file === "pages/mission.md" ? html : sections(html)}
 </main>
 ${FOOTER}
 ${html.includes('<pre>') ? COPY : ''}
