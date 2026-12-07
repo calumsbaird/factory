@@ -1,7 +1,8 @@
 // Live factory stats (factory:svclive): posts one content-free event to gg-factory from GitHub Actions (.github/workflows/factory-events.yml).
 // Same file in all four calumsbaird repos (copies). Writes D1 gg-telemetry through api.cloudflare.com with the repo's CLOUDFLARE_API_TOKEN
 // secret (D1 Edit); a repo without it logs and skips (the daily sweep seeds its PRs).
-//   pull_request(_target) -> {type: 'pr', number, created, closed, merged, draft, at}    (no titles, bodies or branch names)
+//   pull_request(_target) -> {type: 'pr', number, created, closed, merged, draft, at, fixes}  (no titles, bodies or branch names;
+//   fixes = the board task ids on the body's `Fixes:` lines, so board-sync can list the PR on its task: factory audit 2026-12-07 P3)
 //   push to main (umbrella only) -> {type: 'board', map, board}               (board queues, same buildMap the site build runs)
 //   workflow_run of a "deploy gg-*" workflow -> {type: 'deploy', worker, at, build, ok}
 //   any PR event also reconciles: this repo's PRs that D1 still has open but GitHub lists as closed get their real close/merge time
@@ -10,11 +11,14 @@
 import fs from 'node:fs';
 
 const iso = (t) => (t ? new Date(t).toISOString() : null);
+/** Board task ids (`area:name`) on a PR body's `Fixes:` lines; `chat:<time>` refs are asks, not tasks. */
+export const fixesOf = (body) => [...new Set([...String(body ?? '').matchAll(/^\s*Fixes:\s*(.+)$/gim)].flatMap((m) => m[1].split(/[,\s]+/))
+  .map((x) => x.replace(/^[`'"]+|[`'".]+$/g, '')).filter((x) => /^[a-z][\w-]*:[\w.-]+$/i.test(x) && !/^chat:/i.test(x)))].slice(0, 10);
 
 async function eventBody(name, ev) {
   if (name === 'pull_request' || name === 'pull_request_target') { // _target: runs for conflicted PRs too (factory:flowbn1)
     const p = ev.pull_request;
-    return { type: 'pr', number: p.number, created: iso(p.created_at), closed: iso(p.closed_at), merged: iso(p.merged_at), draft: !!p.draft, at: iso(p.updated_at) };
+    return { type: 'pr', number: p.number, created: iso(p.created_at), closed: iso(p.closed_at), merged: iso(p.merged_at), draft: !!p.draft, at: iso(p.updated_at), fixes: fixesOf(p.body) };
   }
   if (name === 'push') {
     const { buildMap } = await import(new URL('../factory/telemetry/mapdata.mjs', import.meta.url));
@@ -41,6 +45,10 @@ export function statements(body, repo, now = new Date().toISOString()) {
   if (body.type === 'pr') S.push([`INSERT INTO gh_prs (repo, n, created, closed, merged, draft, updated) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (repo, n) DO UPDATE SET closed = excluded.closed, merged = excluded.merged, draft = excluded.draft, updated = excluded.updated
     WHERE excluded.updated >= COALESCE(gh_prs.updated, '')`, [repo, body.number, body.created, body.closed, body.merged, body.draft ? 1 : 0, body.at ?? now]]);
+  if (body.type === 'pr' && body.fixes?.length) { // after the upsert: reconcile() replays statements(...).slice(3)
+    S.push(['CREATE TABLE IF NOT EXISTS pr_fixes (repo TEXT NOT NULL, n INTEGER NOT NULL, task TEXT NOT NULL, PRIMARY KEY (repo, n, task))']);
+    for (const t of body.fixes) S.push(['INSERT OR IGNORE INTO pr_fixes (repo, n, task) VALUES (?, ?, ?)', [repo, body.number, t]]);
+  }
   if (body.type === 'board') {
     S.push(["INSERT OR REPLACE INTO svc_inputs (k, at, data) VALUES ('map', ?, ?)", [now, JSON.stringify(body.map)]]);
     S.push(["INSERT OR REPLACE INTO svc_inputs (k, at, data) VALUES ('board', ?, ?)", [now, JSON.stringify(body.board)]]);
