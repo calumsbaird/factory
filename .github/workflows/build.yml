@@ -1,0 +1,15 @@
+# PR check (factory:charter1): the build must pass. Gives factory/deploy/merge.mjs a check run to gate on in this repo.
+name: build
+on:
+  pull_request:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
