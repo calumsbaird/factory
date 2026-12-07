@@ -91,6 +91,11 @@ svg.arch .ft{font-size:10.5px;font-weight:500;fill:var(--mute);letter-spacing:.0
 .lvl p{margin:0 0 4px}
 .lvl-note{font-size:0.8125rem;color:var(--mute);margin-top:24px}
 @media(max-width:640px){.lvl{--lx:52px;--g:10px}.lvl .lx{font-size:0.7188rem}}
+/* Level icons: owner red, machine blue. Below the text on phones, beside it on wider screens. */
+.lvl .lvi{grid-column:3;display:block;width:100%;max-width:15rem;margin-top:12px;transition:opacity .4s}
+.lvl li.on .lvi{opacity:1}
+.lvi .mf{fill:var(--mac)}.lvi .ms{stroke:var(--mac)}.lvi .hf{fill:var(--hum)}.lvi .hs{stroke:var(--hum)}.lvi .bgf{fill:var(--bg)}
+@media(min-width:821px){.lvl li{grid-template-columns:var(--lx) 28px minmax(0,1fr) minmax(0,.75fr);column-gap:var(--g)}.lvl .lvi{grid-column:4;grid-row:1 / span 2;align-self:center;max-width:none;margin:0 0 0 2rem;opacity:.35}}
 /* Wide screens: one level per screen, with a gentle snap to the nearest one. */
 @media(min-width:821px) and (min-height:560px){html:has(.lvl){scroll-snap-type:y proximity}.lvl li{min-height:62vh;align-content:center;padding-bottom:0;scroll-snap-align:center;font-size:1.12em}.lvl h3{font-size:1.5em}}
-@media(prefers-reduced-motion:reduce){.lvl{--fill:1!important}.lvl .ld{transition:none}}
+@media(prefers-reduced-motion:reduce){.lvl{--fill:1!important}.lvl .ld,.lvl .lvi{transition:none}}
