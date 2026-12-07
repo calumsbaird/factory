@@ -41,6 +41,21 @@ function labelTables(html) {
   });
 }
 
+// Sections: split a page's top-level HTML into <section class="sn"> blocks at each h2, h3, figure and
+// list intro ("…:" paragraph), so wide screens can show one block per screen with a gentle snap.
+// A heading block with little under it joins the next one. Pages with nested structure (levels, setup) are left whole.
+function sections(html) {
+  if (/class="lvl"|class="mdview"/.test(html)) return html;
+  const parts = html.split(/(?=<h[23][\s>]|<figure[\s>]|<p>(?:(?!<\/p>)[\s\S])*?:<\/p>\s*<ul>)/);
+  const out = [];
+  for (const p of parts) {
+    const prev = out[out.length - 1];
+    if (prev && /^<h[23][\s>]/.test(prev) && prev.replace(/<[^>]+>/g, '').trim().length < 140) out[out.length - 1] = prev + p;
+    else out.push(p);
+  }
+  return out.length < 2 ? html : out.map(p => `<section class="sn">${p}</section>`).join('');
+}
+
 function render(file, cur, title, root, out) {
   // <!--include:path--> shows a markdown file rendered, with a toggle to its source and a copy button.
   let inc = '';
@@ -69,7 +84,7 @@ function render(file, cur, title, root, out) {
 <body>
 ${nav(cur, root)}
 <main class="wrap doc">
-${html}
+${sections(html)}
 </main>
 ${FOOTER}
 ${html.includes('<pre>') ? COPY : ''}
