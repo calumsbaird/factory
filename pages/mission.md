@@ -6,7 +6,7 @@
 
 ## How we work
 
-The owner and the agents share one job: find the bottleneck and fix it. Every ask, the owner's own included, is checked against the critical path; one that isn't on it is called out, with a proposal for what is. Both sides push back when the direction is wrong. Work in progress is limited to 4 pieces, and finishing comes before starting.
+The owner and the agents share one job: find the bottleneck and fix it. Every ask, the owner's included, is checked against the critical path; one off it is called out, with a proposal for what is on it. Both sides push back when the direction is wrong. Work in progress is limited to 4 pieces; finish before starting.
 
 ## Problems
 
