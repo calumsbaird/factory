@@ -15,7 +15,7 @@
 // Partial stages run only when the zone in CF_AFFINITY_ZONE (a zone id) has the version-affinity rule (a page and its hashed assets must
 // come from one version); without it the rollout goes 0% (smoke) -> 100%.
 // Env: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (optional: looked up when the token sees one account), CF_AFFINITY_ZONE
-// (optional zone id; unset = no partial stages), GITHUB_SHA, GITHUB_STEP_SUMMARY, WRANGLER (default "wrangler").
+// (optional zone id; unset = no partial stages), CF_AFFINITY_ASSUMED (1 = the rule exists even if the token can't read it), GITHUB_SHA, GITHUB_STEP_SUMMARY, WRANGLER (default "wrangler").
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -101,7 +101,12 @@ async function hasAffinity() {
   try {
     const r = await cf("GET", `/zones/${env.CF_AFFINITY_ZONE}/rulesets/phases/http_request_late_transform/entrypoint`);
     return (r.result.rules ?? []).some((x) => x.enabled !== false && Object.keys(x.action_parameters?.headers ?? {}).some((h) => h.toLowerCase() === AFFINITY_HEADER));
-  } catch (e) { log(`version affinity: cannot read the zone rule (${e.status ?? e.message}); treating it as absent`); return false; }
+  } catch (e) {
+    // The deploy token has no Zone Transform Rules Read scope (403). CF_AFFINITY_ASSUMED=1 says the rule is known to exist
+    // (csbaird.com rule worker_version_affinity, added 2026-12-07; factory/deploy/fast-ship.md), so partial stages run.
+    if (env.CF_AFFINITY_ASSUMED === "1") { log(`version affinity: cannot read the zone rule (${e.status ?? e.message}); CF_AFFINITY_ASSUMED=1, using partial stages`); return true; }
+    log(`version affinity: cannot read the zone rule (${e.status ?? e.message}); treating it as absent`); return false;
+  }
 }
 
 async function health(worker, version, since) {
