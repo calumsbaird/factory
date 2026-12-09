@@ -10,7 +10,7 @@ Anything that turns intent into results is a factory, and one step sets its pace
 
 ### Mushy humans
 
-The least reliable part of the system: limited attention, a rambling mind, and the usual biases ([Thinking, Fast and Slow](../inspiration/thinking-fast-and-slow/)).
+The least reliable part of the system: limited attention, a rambling mind, and the usual biases ([Thinking, Fast and Slow](https://en.wikipedia.org/wiki/Thinking,_Fast_and_Slow)).
 
 ### Limited human bandwidth
 
@@ -18,11 +18,11 @@ Every word you read or type comes out of the scarcest budget. AI can read, write
 
 ### Solve the right problem
 
-Being able to build it doesn't mean you should. Every piece of work needs a need, a customer and a measure ([The Mom Test](../inspiration/mom-test/)).
+Being able to build it doesn't mean you should. Every piece of work needs a need, a customer and a measure ([The Mom Test](https://www.momtestbook.com/)).
 
 ### Solve it quickly
 
-Speed comes from working on the constraint in small batches, not from working harder everywhere ([Flow](../inspiration/flow/)).
+Speed comes from working on the constraint in small batches, not from working harder everywhere ([Little's law](https://en.wikipedia.org/wiki/Little%27s_law)).
 
 ### Find the bottleneck
 
@@ -30,7 +30,7 @@ It moves, and it's rarely where it feels like it is. Without data on where work 
 
 ### Messy bug reports
 
-Reports arrive vague or duplicated, and the easy fix is a band-aid. Ask why until you reach the process ([Five whys](../inspiration/five-whys/)).
+Reports arrive vague or duplicated, and the easy fix is a band-aid. Ask why until you reach the process ([Five whys](https://en.wikipedia.org/wiki/Five_whys)).
 
 ## Assumptions and constraints
 
@@ -38,7 +38,7 @@ Reports arrive vague or duplicated, and the easy fix is a band-aid. Ask why unti
 - **Assumption: every factory is unique.** It is shaped by its problem, customers and tools, so you build your own.
 - **Assumption: the constraint can be anywhere.** Your attention, review, deploys, compute, tokens or demand. It moves as each is fixed.
 - **Assumption: AI keeps getting cheaper and better.** Generation stops being the limit. Judgment, coordination and demand become it.
-- **Assumption: demand is found, not made.** Build for the customers who already pull ([The Power of PULL](../inspiration/power-of-pull/)).
+- **Assumption: demand is found, not made.** Build for the customers who already pull (Rob Snyder, *The Power of PULL*).
 
 ## Goals
 

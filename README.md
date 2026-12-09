@@ -1,22 +1,37 @@
-# Find the bottleneck
+# Factory
 
-> Every outcome comes out of a factory, and one step sets its pace. Find it, fix it, repeat.
+**What should I do now?** Work on the one thing that limits everything else. One step always sets the pace of the whole system ([Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints)), and it's rarely where it feels like it is.
 
-**[factory.csbaird.com](https://factory.csbaird.com/)** · [Intent](https://factory.csbaird.com/intent/) · [Inspiration](https://factory.csbaird.com/inspiration/) · [Maturity levels](https://factory.csbaird.com/levels/) · [Setup prompt](https://factory.csbaird.com/setup/)
+1. [Write down your intent](#1-write-down-your-intent)
+2. [Find the bottleneck](#2-find-the-bottleneck)
+3. [Fix it](#3-fix-it)
 
-<p align="center"><a href="https://factory.csbaird.com/"><img src="docs/diagram.svg" width="640" alt="You, the factory and the customer, joined by intent, briefs, product, feedback and conversations"></a></p>
+Then repeat: fixing it moves the bottleneck.
 
-A framework for getting the most out of AI. A **factory** is anything that turns intent into results: a startup, a team, a project, a set of AI agents, or a mix of people and agents.
+[Setup prompt](setup.md) · [Maturity levels](levels.md) · [This project's intent](INTENT.md)
 
-- **One step sets the pace.** The [theory of constraints](https://factory.csbaird.com/inspiration/theory-of-constraints/) says improving anything other than the bottleneck barely changes the output.
-- **Your attention is usually that step.** The human parts don't scale. The rest increasingly does: AI can write more in an hour than you can read in a week.
-- **The bottleneck moves.** Measure where time goes, fix the slowest step, and look again.
+## 1. Write down your intent
 
-## What's here
+Say why the project exists and what good looks like, never how. Keep it in one short file that you, your agents and your team all work from, and change it as you learn.
 
-| | |
-|---|---|
-| [Intent](https://factory.csbaird.com/intent/) | Why the factory exists: the need, the problems, assumptions and constraints, and goals with measures. Generated from [`intent/INTENT.md`](intent/INTENT.md), with a template for your own |
-| [Inspiration](https://factory.csbaird.com/inspiration/) | The ideas it borrows: theory of constraints, Lean Startup, The Mom Test, five whys and more |
-| [Maturity levels](https://factory.csbaird.com/levels/) | Five levels, from the owner doing everything to a self-healing factory |
-| [Setup prompt](https://factory.csbaird.com/setup/) | One markdown file to paste into a project to start or improve a factory ([raw](prompt/factory-setup.md)) |
+- [The intent document](intent/): the outline, after the NASA Systems Engineering Handbook.
+- [Customer conversations](intent/conversations.md): how intent gets better.
+
+## 2. Find the bottleneck
+
+Draw your factory, then measure where work waits.
+
+- [Model your factory](bottleneck/model.md): every actor and flow, as a box or a line.
+- [Measure it](bottleneck/measure.md): timestamps, a score per stage, and automated feedback from CI/CD and users.
+- [Examples](bottleneck/examples/): factories and where they back up.
+
+## 3. Fix it
+
+Fix the slowest step, at its cause. Some common ones:
+
+- **You:** sharpen the intent, and batch questions and briefs.
+- **Review:** automate the checks, with a fresh reviewer agent per change.
+- **Shipping:** smaller releases, a faster pipeline, automatic rollback.
+- **Demand:** talk to more customers before building more.
+
+Ask why five times so the fix sticks ([Five whys](https://en.wikipedia.org/wiki/Five_whys)), then measure again.
