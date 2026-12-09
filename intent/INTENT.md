@@ -8,6 +8,10 @@ People and agents need to agree on what is being built and why, quickly, without
 
 ## Problems
 
+### Errors compound from the root
+
+Intent is the root of the tree. A mistake there spreads into every plan, task and line of code built on it, so getting it right first prevents errors further down.
+
 ### People and agents disagree on what's being built
 
 Each works from its own picture of the goal, and the gap only shows when the result is wrong.
