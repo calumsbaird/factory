@@ -1,5 +1,3 @@
-<p class="crumb"><a href="../">← Examples</a> · <strong>TODO:</strong> placeholder, to be rewritten</p>
-
 # SaaS company
 
 > A software company is a factory of teams. Follow one feature request from a sales call to a customer using it.

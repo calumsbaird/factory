@@ -1,5 +1,3 @@
-<p class="crumb"><a href="../">← Examples</a> · <strong>TODO:</strong> placeholder, to be rewritten</p>
-
 # AI safety community
 
 > A factory nobody runs. Many groups turn one shared need, making advanced AI go well, into research, tools, norms and policy, and no one sees the whole of it.
