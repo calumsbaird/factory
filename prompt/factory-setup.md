@@ -1,7 +1,7 @@
 # Factory setup prompt (draft)
 
 ## 1. What this is
-- Background: the home page (https://factory.csbaird.com/), the mission (https://factory.csbaird.com/mission/) and example factories (https://factory.csbaird.com/examples/).
+- Background: the home page (https://factory.csbaird.com/), the intent (https://factory.csbaird.com/intent/, raw markdown at https://factory.csbaird.com/intent.md) and example factories (https://factory.csbaird.com/examples/).
 - A factory is anything that turns intent into outcomes: people, AI agents, or both.
 - One bottleneck sets its pace. The job is to find it, fix it, and repeat.
 - Use this to set up a new factory, or to audit and improve one that exists.

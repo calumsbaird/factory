@@ -9,6 +9,6 @@
 - Ask what the constraint in the factory is, and work only on that: improvements elsewhere barely move output.
 - Growth is limited by the PULL in the market, which you don't control, and by how fast you attack the constraint, which you do.
 
-**Where it's used:** Home: why. Problem: [solving it quickly](../../mission/#solve-it-quickly).
+**Where it's used:** Home: why. Problem: [solving it quickly](../../intent/#solve-it-quickly).
 
 **Read:** <a href="https://thephysicsofstartups.substack.com/p/how-to-grow-the-fastest" rel="noopener">How to grow the fastest (The Physics of Startups)</a>

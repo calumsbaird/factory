@@ -2,7 +2,7 @@
 
 > Every outcome comes out of a factory, and one step sets its pace. Find it, fix it, repeat.
 
-**[factory.csbaird.com](https://factory.csbaird.com/)** · [Mission](https://factory.csbaird.com/mission/) · [Inspiration](https://factory.csbaird.com/inspiration/) · [Maturity levels](https://factory.csbaird.com/levels/) · [Setup prompt](https://factory.csbaird.com/setup/)
+**[factory.csbaird.com](https://factory.csbaird.com/)** · [Intent](https://factory.csbaird.com/intent/) · [Inspiration](https://factory.csbaird.com/inspiration/) · [Maturity levels](https://factory.csbaird.com/levels/) · [Setup prompt](https://factory.csbaird.com/setup/)
 
 <p align="center"><a href="https://factory.csbaird.com/"><img src="docs/diagram.svg" width="640" alt="You, the factory and the customer, joined by intent, briefs, product, feedback and conversations"></a></p>
 
@@ -16,7 +16,7 @@ A framework for getting the most out of AI. A **factory** is anything that turns
 
 | | |
 |---|---|
-| [Mission](https://factory.csbaird.com/mission/) | The need, the problems, assumptions, and goals with measures (MOEs and MOPs), in the style of the NASA systems engineering handbook |
+| [Intent](https://factory.csbaird.com/intent/) | Why the factory exists: the need, the problems, assumptions and constraints, and goals with measures. Generated from [`intent/INTENT.md`](intent/INTENT.md), with a template for your own |
 | [Inspiration](https://factory.csbaird.com/inspiration/) | The ideas it borrows: theory of constraints, Lean Startup, The Mom Test, five whys and more |
 | [Maturity levels](https://factory.csbaird.com/levels/) | Five levels, from the owner doing everything to a self-healing factory |
 | [Setup prompt](https://factory.csbaird.com/setup/) | One markdown file to paste into a project to start or improve a factory ([raw](prompt/factory-setup.md)) |

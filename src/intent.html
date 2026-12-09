@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intent · The factory model</title>
-<meta name="description" content="Say why something should exist, clearly enough that a person gets it in a minute and an agent could rebuild it from scratch.">
+<meta name="description" content="The factory's intent: why it exists, what gets in the way, and how we know it works. Written as one INTENT.md you can copy for your own project.">
 <link rel="canonical" href="https://factory.csbaird.com/intent/">
 <link rel="alternate" type="text/markdown" href="../intent.md">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -47,6 +47,7 @@ code{font:.875em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--pa
 .lede{font-size:1.125rem;font-weight:300;color:var(--mute);max-width:44ch;margin-bottom:28px}
 .hook p{font-size:clamp(1.125rem,1.9vw,1.3125rem);line-height:1.55;max-width:34ch;letter-spacing:-.01em}
 .hook p+p{color:var(--mute)}
+.note{font-size:.875rem;color:var(--mute);margin-top:20px}
 .map{display:block;text-decoration:none;color:var(--mute);font-size:.8125rem}
 .map svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
 .map .dim{opacity:.4}
@@ -60,7 +61,7 @@ code{font:.875em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--pa
 /* 2. Problems: sideways-sliding cards */
 .slides ol{list-style:none;margin:0;padding:2px 2px 12px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .slides ol::-webkit-scrollbar{display:none}
-.slide{flex:0 0 min(17rem,82%);scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;padding:16px 18px 18px;background:var(--bg)}
+.slide{scroll-margin-top:30vh;flex:0 0 min(17rem,82%);scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;padding:16px 18px 18px;background:var(--bg)}
 .slide svg{display:block;width:100%;height:auto;max-width:13rem;margin:0 auto 10px}
 .slide p,.card p,.goal li{font-size:.9063rem;line-height:1.5;color:var(--mute);margin:0}
 .slidenav{display:flex;align-items:center;gap:10px;margin-top:6px}
@@ -123,9 +124,11 @@ pre{margin:0;background:var(--panel);padding:16px 18px;border-radius:10px;overfl
 <section class="sl">
 <div class="hero">
 <div>
-<h1>Intent</h1>
+<span class="kick">Intent</span>
+<h1><!--TITLE--></h1>
 <p class="lede"><!--LEDE--></p>
 <div class="hook"><!--HOOK--></div>
+<p class="note">This is the factory's own intent, written the way we suggest you write yours. <a href="#own">Write your own</a></p>
 </div>
 <a class="map" href="../#intent" aria-label="The factory map, with intent highlighted. Open the factory map.">
 <svg viewBox="0 0 420 120" role="img" aria-label="You send intent to the factory, which ships product to the customer. Intent is highlighted.">
@@ -142,8 +145,8 @@ pre{margin:0;background:var(--panel);padding:16px 18px;border-radius:10px;overfl
 </section>
 
 <section class="sl">
-<span class="kick">What gets in the way</span>
-<h2>Why intent gets lost</h2>
+<span class="kick">Need · problems</span>
+<h2>What's in the way</h2>
 <div class="slides" data-slides>
 <ol><!--PROBLEMS--></ol>
 <div class="slidenav"><button type="button" data-dir="-1" aria-label="Previous problem">‹</button><span class="count" aria-live="polite"></span><button type="button" data-dir="1" aria-label="Next problem">›</button></div>
@@ -151,31 +154,31 @@ pre{margin:0;background:var(--panel);padding:16px 18px;border-radius:10px;overfl
 </section>
 
 <section class="sl">
-<span class="kick">What we take as given</span>
-<h2>Fixed limits, and the bets we're making</h2>
+<span class="kick">Assumptions and constraints</span>
+<h2>What we take as given</h2>
 <p class="sub">Constraints don't move. Assumptions could be wrong; when one breaks, rewrite the page.</p>
 <div class="cgrid"><!--GIVENS--></div>
 </section>
 
 <section class="sl">
-<span class="kick">What good looks like</span>
-<h2>Goals, each with one measure</h2>
+<span class="kick">Goals</span>
+<h2>What good looks like</h2>
 <p class="sub">Objectives under each goal are what moves the measure. Not built yet? It stays in place, greyed.</p>
 <div class="goals"><!--GOALS--></div>
 </section>
 
-<section class="sl">
+<section class="sl" id="own">
 <div class="own">
 <div>
 <span class="kick">Write your own</span>
 <h2>One file at the root of the repo</h2>
-<p class="sub">This page is generated from its own <a href="../intent.md">INTENT.md</a>. Yours can be too.</p>
+<p class="sub">This page is generated from the factory's <a href="../intent.md">INTENT.md</a>. Start yours from the template. Good intent does three things:</p>
 <ol>
-<li><b>Start with the need.</b> Two or three sentences of prose: who, what and why now.</li>
-<li><b>Say why, not how.</b> Leave the method to the factory.</li>
-<li><b>A line per card.</b> If it needs a paragraph, it belongs in another doc.</li>
-<li><b>Test it.</b> Could a fresh agent rebuild the project from this file alone?</li>
+<li><b>A person gets it in a minute.</b> The need reads as prose; everything else is a card with one line.</li>
+<li><b>An agent can act on it without asking.</b> One plain markdown file, one measure per goal.</li>
+<li><b>A fresh factory could rebuild from it.</b> Say why and what good looks like, never how.</li>
 </ol>
+<p class="sub" style="margin-top:16px">Mark unbuilt objectives <code>(planned)</code> in place, not in a separate section. When an assumption breaks, rewrite the page.</p>
 </div>
 <div>
 <div class="tbar"><button type="button" class="pill" data-copy="tpl-src" aria-live="polite">Copy template</button><a class="pill" href="../intent-template.md" download="INTENT.md">Download</a></div>
