@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 150" width="660" height="225" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-label="You send intent to the factory and get briefs back. The factory ships product to the customer and gets feedback back. Conversations flow from the customer back to you.">
+<style>
+.bg{fill:#fff}.ink{fill:#111214}.mute{fill:#6b7076}.h{stroke:#b4585a}.m{stroke:#4b6f8a}.c{stroke:#6b7076}.hf{fill:#b4585a}.mf{fill:#4b6f8a}.panel{fill:#f6f7f8}
+@media (prefers-color-scheme: dark){.bg{fill:#0e0f10}.ink{fill:#ececec}.mute{fill:#8b9096}.h{stroke:#d07b7c}.m{stroke:#7ba3bf}.c{stroke:#8b9096}.hf{fill:#d07b7c}.mf{fill:#7ba3bf}.panel{fill:#16181a}}
+text{font-size:11px}.t{font-size:13px;font-weight:600}.s{font-size:10px}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5L1 9z" class="hf"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5L1 9z" class="mf"/></marker>
+</defs>
+<rect width="440" height="150" class="bg"/>
+<path d="M376 62V30H64V59" fill="none" class="h" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+<text x="220" y="24" text-anchor="middle" class="ink">Conversations</text>
+<rect x="6" y="62" width="116" height="52" rx="6" class="bg h" stroke-width="1.2"/>
+<text x="64" y="85" text-anchor="middle" class="ink t">You</text><text x="64" y="101" text-anchor="middle" class="mute s">the owner</text>
+<rect x="162" y="62" width="116" height="52" rx="6" class="panel m" stroke-width="1.2"/>
+<text x="220" y="85" text-anchor="middle" class="ink t">Factory</text><text x="220" y="101" text-anchor="middle" class="mute s">people, agents or both</text>
+<rect x="318" y="62" width="116" height="52" rx="6" class="bg c" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="376" y="85" text-anchor="middle" class="ink t">Customer</text><text x="376" y="101" text-anchor="middle" class="mute s">uses it, reports</text>
+<path d="M122 78H158" fill="none" class="h" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+<text x="142" y="56" text-anchor="middle" class="ink">Intent</text>
+<path d="M162 100H126" fill="none" class="h" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+<text x="142" y="132" text-anchor="middle" class="ink">Briefs</text>
+<path d="M278 78H314" fill="none" class="m" stroke-width="1.6" marker-end="url(#am)"/>
+<text x="298" y="56" text-anchor="middle" class="ink">Product</text>
+<path d="M318 100H282" fill="none" class="m" stroke-width="1.6" marker-end="url(#am)"/>
+<text x="298" y="132" text-anchor="middle" class="ink">Feedback</text>
+</svg>

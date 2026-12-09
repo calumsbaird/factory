@@ -4,6 +4,10 @@ The point of the factory is to answer this question.
 
 The factory is based on the [Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints), this idea that there is one "weakest link" that is slowing down the system you are managing.
 
+![You send intent to the factory and get briefs back; the factory ships product to the customer and gets feedback; conversations flow from the customer back to you.](factory.svg)
+
+Easier to read at [factory.csbaird.com](https://factory.csbaird.com/).
+
 1. [Write down your intent](#1-write-down-your-intent)
 2. [Find the bottleneck](#2-find-the-bottleneck)
 3. [Fix it](#3-fix-it)
@@ -37,5 +41,3 @@ Fix the slowest step, at its cause. Some common ones:
 - **Review:** automate the checks, with a fresh reviewer agent per change.
 - **Shipping:** smaller releases, a faster pipeline, automatic rollback.
 - **Demand:** talk to more customers before building more.
-
-Ask why five times so the fix sticks ([Five whys](https://en.wikipedia.org/wiki/Five_whys)), then measure again.

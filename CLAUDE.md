@@ -4,7 +4,7 @@ The factory model as plain markdown: what should I do now? Write down your inten
 ## Layout
 - `README.md`: the overview and contents. Each directory has a `README.md` that gives its point and links to the pages under it; each page covers one idea.
 - `INTENT.md`: this project's own intent. `intent/`: how to write one, the template, customer conversations. `bottleneck/`: model, measure, examples. `levels.md`, `setup.md`.
-- The website (factory.csbaird.com) is built from these files by `factory/` in the csbaird.com repo. Keep the `INTENT.md` outline (Need with problems as `###`, Assumptions and constraints as `- **Constraint|Assumption: title.** line`, Goals as `### G1. …` with `Measure:` and bullets, `(planned)` at the end of unbuilt ones), because its parser depends on it.
+- The website (factory.csbaird.com) is built from these files by `factory/` in the csbaird.com repo. Keep the `INTENT.md` outline (`## Need` as prose; `## Problems` with a `###` each; `## Assumptions and constraints` as `- **Constraint|Assumption: title.** line`; `## Goals` with `### G1. …`, a `Measure:` line, and `#### O1.1 …` objectives with one line each, `(planned)` at the end of unbuilt ones), because its parser depends on it. `README.md`'s first `#` heading is the home page's question, and its diagram is `factory.svg`.
 
 ## Rules
 - Succinct: a README fits on one screen; a page reads in under 3 minutes. No tables, no HTML.

@@ -6,10 +6,11 @@ Why the project exists, in one short file at the root of the repo: `INTENT.md`. 
 
 A cut-down version of the needs, goals and objectives in the [NASA Systems Engineering Handbook](https://www.nasa.gov/reference/systems-engineering-handbook/).
 
-- **Need:** two or three sentences of prose. It compresses the problems below into one point.
-  - **Problems:** a heading and one line each.
+- **Need:** two or three sentences of prose. It compresses the problems into one point.
+- **Problems:** a heading and one line each, so other pages can link to them.
 - **Assumptions and constraints:** one line each, tagged as one or the other.
-- **Goals:** one measure each, with objectives as bullets. Mark what isn't built yet `(planned)`, in place.
+- **Goals:** a heading and one measure each.
+  - **Objectives:** a heading and one line each, under their goal. Mark what isn't built yet `(planned)`, in place.
 
 ## Rules
 

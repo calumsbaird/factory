@@ -1,12 +1,14 @@
 # The factory model
 
-> A framework for getting the most out of AI on outcomes that matter.
+> A way to decide what to do next, for anything that turns intent into results.
 
 ## Need
 
-AI can now write more in an hour than you can read in a week. Building is no longer the limit. You are: your attention, your judgment, and how clearly you say what you want.
+Anything that turns intent into results is a factory: a company, a team, a project, a set of agents, or one person with a list. One step sets its pace, and effort anywhere else barely changes the result.
 
-Anything that turns intent into results is a factory, and one step sets its pace. Find that step, fix it, and find the next one. Spend yourself only where it counts.
+The hard part is knowing, at any moment, which step that is and what to do about it.
+
+## Problems
 
 ### Mushy humans
 
@@ -14,7 +16,7 @@ The least reliable part of the system: limited attention, a rambling mind, and t
 
 ### Limited human bandwidth
 
-Every word you read or type comes out of the scarcest budget. AI can read, write and check far more, without tiring.
+Every word a person reads or types comes out of the scarcest budget. Push everything else to the parts that scale.
 
 ### Solve the right problem
 
@@ -34,46 +36,70 @@ Reports arrive vague or duplicated, and the easy fix is a band-aid. Ask why unti
 
 ## Assumptions and constraints
 
-- **Constraint: your hours don't scale.** Only the quality of what you put in can grow.
+- **Constraint: people's hours don't scale.** Only the quality of what they put in can grow.
 - **Assumption: every factory is unique.** It is shaped by its problem, customers and tools, so you build your own.
-- **Assumption: the constraint can be anywhere.** Your attention, review, deploys, compute, tokens or demand. It moves as each is fixed.
-- **Assumption: AI keeps getting cheaper and better.** Generation stops being the limit. Judgment, coordination and demand become it.
+- **Assumption: the constraint can be anywhere.** Attention, review, shipping, money, tools or demand. It moves as each is fixed.
+- **Assumption: the cheap parts keep getting cheaper.** Automation and AI improve fast; judgment, coordination and demand don't.
 - **Assumption: demand is found, not made.** Build for the customers who already pull (Rob Snyder, *The Power of PULL*).
 
 ## Goals
 
-### G1. Spend human bandwidth only where it counts
+### G1. Spend human time only where it counts
 
-Measure: owner minutes per outcome delivered.
+Measure: people-minutes per outcome delivered.
 
-- The owner gives intent and talks to customers; AI does the rest
-- The factory never waits on the owner
+#### O1.1 People give intent and talk to customers
+
+Everything else is done by the parts that scale.
+
+#### O1.2 The factory never waits on a person
+
+Questions are batched, and decisions are made once.
 
 ### G2. Solve the right problem
 
 Measure: share of delivered work that customers use or ask for again.
 
-- Every piece of work traces to a stated need and goal
-- Decide on customer evidence, with a measure and a kill rule set in advance
+#### O2.1 Every piece of work traces to the intent
+
+Each task names the need and goal it serves.
+
+#### O2.2 Decide on customer evidence
+
+Each bet has a measure and a kill rule set in advance.
 
 ### G3. Deliver quickly
 
 Measure: lead time from a stated need to the outcome in customers' hands.
 
-- Work at the constraint first
-- Small batches, at most four pieces of work in progress
+#### O3.1 Work at the constraint first
+
+Effort elsewhere waits.
+
+#### O3.2 Small batches
+
+At most four pieces of work in progress.
 
 ### G4. Always know where the bottleneck is
 
 Measure: the current bottleneck is named, from data under a day old.
 
-- Timestamp every item at every stage
-- Score each stage: items waiting × age of the oldest
-- Measure each flow's size and quality
+#### O4.1 Timestamp every item at every stage
+
+Asked, started, reviewed, shipped, used.
+
+#### O4.2 Score each stage
+
+Items waiting × age of the oldest.
 
 ### G5. Fix problems at the root
 
 Measure: share of delivered work reported broken again.
 
-- Five whys on every bug report
-- A problem that repeats becomes an automated check
+#### O5.1 Five whys on every bug report
+
+The fix changes the process, not just the symptom.
+
+#### O5.2 Repeats become automated checks
+
+A problem that comes back gets a check so it can't.
