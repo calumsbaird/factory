@@ -1,6 +1,8 @@
-# Factory
+# What should I do?
 
-**What should I do now?** Work on the one thing that limits everything else. One step always sets the pace of the whole system ([Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints)), and it's rarely where it feels like it is.
+The point of the factory is to answer this question.
+
+The factory is based on the [Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints), this idea that there is one "weakest link" that is slowing down the system you are managing.
 
 1. [Write down your intent](#1-write-down-your-intent)
 2. [Find the bottleneck](#2-find-the-bottleneck)
@@ -26,6 +28,8 @@ Draw your factory, then measure where work waits.
 - [Examples](bottleneck/examples/): factories and where they back up.
 
 ## 3. Fix it
+
+Ask why five times so the fix sticks ([Five whys](https://en.wikipedia.org/wiki/Five_whys)), then measure again.
 
 Fix the slowest step, at its cause. Some common ones:
 
