@@ -18,6 +18,8 @@ A cut-down version of the needs, goals and objectives in the [NASA Systems Engin
 - Say why and what good looks like, never how.
 - No tables. The whole file reads in two minutes.
 - The page people read is generated from the same file agents read, so they never disagree.
+- Start partial. A need and a few problems already guide the work.
+- Write only what you care about. It's easier to add a line than to cut one.
 - When an assumption breaks, rewrite the page.
 
 [Template](TEMPLATE.md) · [Example: this project's intent](../INTENT.md) · [Customer conversations](conversations.md) · [Why intent matters](INTENT.md)

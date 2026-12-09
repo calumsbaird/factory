@@ -80,6 +80,10 @@ Clarifying questions about intent per task.
 
 Share of tasks linked to a goal.
 
+#### O2.5 A partial intent is still useful
+
+Start with the need and the problems you know; it doesn't need to be complete to guide the work.
+
 ### G3. The bottleneck is always known
 
 Measure: the bottleneck is named from data under a day old.
