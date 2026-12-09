@@ -62,6 +62,7 @@ Every item gets a timestamp each time it enters a stage. For each stage, count w
 
 - Reports arrive incomplete, vague or duplicated, and the easy response is a band-aid.
 - Five whys gets to the process cause, so the same problem doesn't come back ([Five whys](../inspiration/five-whys/)).
+- Capture context where the report starts (page, build, device, the visit behind it), so fewer arrive messy. [fieldreport](https://fieldreport.csbaird.com/) is one example kit for user feedback and analytics on Worker sites.
 
 ## Assumptions
 
