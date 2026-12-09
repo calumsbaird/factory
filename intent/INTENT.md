@@ -20,18 +20,18 @@ A person shouldn't have to skim huge documents or long chats to learn the point.
 
 Prescribing the method stops whoever builds it from finding a better way.
 
-### Intent lives in heads and chats (suggested)
+### Intent lives in heads and chats
 
 It's scattered across threads and memory, so it drifts and each new session starts by guessing.
 
-### Decisions get made again (suggested)
+### Decisions get made again
 
 Without a record of why, the same choices are argued over and over.
 
-### No way to tell when it's done (suggested)
-
-Without a measure, work grows until someone stops it.
-
-### You can't start again from scratch (suggested)
+### You can't start again from scratch
 
 If the code is the only record of what was wanted, a rewrite loses the reasons. A clear intent lets anyone rebuild it.
+
+### It's easier to write than to cut
+
+Every extra line costs every reader, and nobody deletes it later. Write only what the operator actually cares about.
