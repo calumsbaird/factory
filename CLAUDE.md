@@ -3,6 +3,7 @@ Reference site for the factory model: you run the factory that builds the produc
 
 ## Layout
 - `pages/*.md`: one page each (mission, inspiration, examples, levels, setup; the setup page includes `prompt/factory-setup.md`); subpages in `pages/<name>/*.md`, shown as cards on the parent. Diagrams are inline SVG in the page. Title = first `# `, lede = first `> `.
+- `intent/INTENT.md`: the intent guide's own intent, and the source of `/intent/`: `build.mjs` turns it into a presentation (`src/intent.html`) and also serves it raw at `/intent.md`. `intent/TEMPLATE.md` is the copyable template. Keep the outline (Need with problems as `###`, Assumptions and constraints as `- **Constraint|Assumption: title.** line`, Goals as `### G1. …` with `Measure:` and bullets, `(planned)` at the end of unbuilt ones), because the parser depends on it.
 - `src/home.html`: the interactive map (home page). Plain HTML + inline JS; the build only injects the nav.
 - `src/page.css`, `src/nav.css`, `src/favicon.svg`: shared look.
 - `worker/index.js`, `wrangler.jsonc`: deploy (see `DEPLOY.md`).

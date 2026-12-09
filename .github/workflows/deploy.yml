@@ -38,7 +38,7 @@ jobs:
         run: >-
           node .github/deploy/rollout.mjs deploy --worker factory-site --config wrangler.jsonc --stages 10,100 --bake 120
           --smoke "node .github/deploy/smoke-http.mjs --host factory.csbaird.com --marker /__version.txt=$GITHUB_SHA
-          /=200:text/html /mission/=200:text/html /usage-export.mjs=200 /api/health=200 /board/=301"
+          /=200:text/html /mission/=200:text/html /intent/=200:text/html /intent.md=200 /usage-export.mjs=200 /api/health=200 /board/=301"
       - name: Settle a split deployment if this run failed or was cancelled mid-rollout
         if: failure() || cancelled()
         env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }

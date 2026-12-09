@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync
 import { marked } from 'marked';
 
 const PAGES = [
-  ['mission', 'Mission'], ['inspiration', 'Inspiration'], ['examples', 'Examples'],
+  ['intent', 'Intent'], ['mission', 'Mission'], ['inspiration', 'Inspiration'], ['examples', 'Examples'],
   ['levels', 'Maturity levels'], ['setup', 'Setup prompt'],
 ];
 const OUT = 'dist';
@@ -57,6 +57,61 @@ function sections(html) {
   return out.length < 2 ? html : out.map(p => `<section class="sn">${p}</section>`).join('');
 }
 
+
+// Intent: intent/INTENT.md is the source; /intent/ is a presentation generated from it,
+// with the raw markdown one toggle away (and at /intent.md) for agents.
+function parseIntent(md) {
+  const L = md.split('\n'), out = { hook: [], problems: [], givens: [], goals: [] };
+  let sec = '', cur = null, para = [];
+  const flush = () => { if (!para.length) return; const t = para.join(' '); para = [];
+    if (sec === 'need' && !cur) out.hook.push(t);
+    else if (sec === 'need' && cur) cur.body = (cur.body ? cur.body + ' ' : '') + t;
+    else if (sec === 'goals' && cur) { const m = t.match(/^Measure:\s*(.*)$/); if (m) cur.measure = m[1]; } };
+  for (const l of L) {
+    if (/^# /.test(l)) { out.title = l.slice(2).trim(); continue; }
+    if (/^> /.test(l) && !sec) { out.lede = l.slice(2).trim(); continue; }
+    if (/^## /.test(l)) { flush(); cur = null; const h = l.slice(3).toLowerCase(); sec = h.startsWith('need') ? 'need' : h.startsWith('assumption') ? 'givens' : h.startsWith('goal') ? 'goals' : ''; continue; }
+    if (/^### /.test(l)) { flush(); const t = l.slice(4).trim();
+      if (sec === 'need') out.problems.push(cur = { title: t });
+      if (sec === 'goals') { const m = t.match(/^(G\d+)\.?\s*(.*)$/); out.goals.push(cur = { num: m ? m[1] : '', title: m ? m[2] : t, items: [] }); }
+      continue; }
+    if (/^- /.test(l)) { flush(); const t = l.slice(2).trim();
+      if (sec === 'givens') { const m = t.match(/^\*\*(Constraint|Assumption):\s*(.+?)\.?\*\*\s*(.*)$/i); if (m) out.givens.push({ kind: m[1].toLowerCase(), title: m[2][0].toUpperCase() + m[2].slice(1), body: m[3] }); }
+      if (sec === 'goals' && cur) { const planned = /\(planned\)\s*$/i.test(t); cur.items.push({ text: t.replace(/\s*\(planned\)\s*$/i, ''), planned }); }
+      continue; }
+    if (l.trim() === '') flush(); else para.push(l.trim());
+  }
+  flush();
+  return out;
+}
+const il = s => marked.parseInline(s);
+const PROBLEM_ICONS = [
+  // grows into a spec: a page that keeps getting longer
+  '<rect class="f" x="58" y="6" width="44" height="58" rx="4"/><path class="s" d="M66 16h28M66 24h28M66 32h28M66 40h28M66 48h28M66 56h20"/><path class="h" d="M112 22v30M106 46l6 6 6-6"/>',
+  // two readers: a person and a robot looking at one page
+  '<rect class="f" x="62" y="10" width="36" height="50" rx="4"/><circle class="s" cx="30" cy="26" r="7"/><path class="s" d="M18 52c2-9 22-9 24 0"/><rect class="s" x="120" y="19" width="20" height="16" rx="3"/><path class="s" d="M130 15v4M118 52c2-9 22-9 24 0"/><path class="h" d="M44 35h12M116 35h-12"/>',
+  // saying how: a single fixed path where many could go
+  '<circle class="hf" cx="18" cy="35" r="6"/><path class="h" d="M26 35h112"/><path class="s" d="M26 35c40-30 70-30 112 0M26 35c40 30 70 30 112 0" stroke-dasharray="3 5"/><circle class="s" cx="144" cy="35" r="6"/>',
+  // lives in chat: scattered bubbles
+  '<rect class="f" x="14" y="8" width="44" height="20" rx="8"/><rect class="f" x="70" y="22" width="50" height="20" rx="8"/><rect class="f" x="30" y="42" width="40" height="20" rx="8"/><rect class="f" x="112" y="48" width="36" height="16" rx="8"/><path class="h" d="M128 12l8 8M136 12l-8 8"/>',
+  // code outlives reasons: code lines and a missing "why"
+  '<rect class="f" x="40" y="8" width="80" height="54" rx="4"/><path class="s" d="M50 20h22M58 30h34M58 40h26M50 50h18"/><circle class="h" cx="132" cy="20" r="9"/><path class="h" d="M129 17c0-4 7-4 6 0 0 3-3 3-3 6"/>',
+];
+function renderIntent(md, tpl) {
+  const d = parseIntent(md);
+  const problems = d.problems.map((p, i) => `<li class="slide"><svg viewBox="0 0 160 70" aria-hidden="true">${PROBLEM_ICONS[i % PROBLEM_ICONS.length]}</svg><h3>${il(p.title)}</h3><p>${il(p.body || '')}</p></li>`).join('');
+  const givens = d.givens.map(g => `<div class="card ${g.kind}"><span class="tag">${g.kind}</span><h3>${il(g.title)}</h3><p>${il(g.body)}</p></div>`).join('');
+  const goals = d.goals.map(g => `<article class="goal"><span class="gnum">${g.num}</span><h3>${il(g.title)}</h3>${g.measure ? `<p class="measure"><span>Measure</span>${il(g.measure)}</p>` : ''}<ul>${g.items.map(o => `<li${o.planned ? ' class="planned"' : ''}>${il(o.text)}${o.planned ? '<span class="badge">Planned</span>' : ''}</li>`).join('')}</ul></article>`).join('');
+  return tpl
+    .replace('<!--LEDE-->', () => il(d.lede || ''))
+    .replace('<!--HOOK-->', () => d.hook.map(p => `<p>${il(p)}</p>`).join(''))
+    .replace('<!--PROBLEMS-->', () => problems)
+    .replace('<!--GIVENS-->', () => givens)
+    .replace('<!--GOALS-->', () => goals)
+    .replace('<!--MD-->', () => esc(md))
+    .replace('<!--TEMPLATE-->', () => esc(readFileSync('intent/TEMPLATE.md', 'utf8')));
+}
+
 function render(file, cur, title, root, out) {
   // <!--include:path--> shows a markdown file rendered, with a toggle to its source and a copy button.
   let inc = '';
@@ -98,6 +153,7 @@ ${html.includes('<pre>') ? COPY : ''}
 
 let count = 0;
 for (const [name, title] of PAGES) {
+  if (name === 'intent') continue; // generated from intent/INTENT.md below
   render(`pages/${name}.md`, name, title, '../', `${OUT}/${name}`); count++;
   // Subpages: pages/<name>/<sub>.md, linked from the parent page.
   if (existsSync(`pages/${name}`)) for (const f of readdirSync(`pages/${name}`).filter(f => f.endsWith('.md'))) {
@@ -116,6 +172,14 @@ writeFileSync(`${OUT}/examples/cloud/index.html`, readFileSync('src/cloud.html',
   .replace('<!--NAVCSS-->', NAVCSS)
   .replace('<!--NAV-->', nav('examples', '../../'))
   .replace('</body>', FOOTER + '\n</body>'));
+count++;
+mkdirSync(`${OUT}/intent`, { recursive: true });
+writeFileSync(`${OUT}/intent/index.html`, renderIntent(readFileSync('intent/INTENT.md', 'utf8'), readFileSync('src/intent.html', 'utf8'))
+  .replace('<!--NAVCSS-->', NAVCSS)
+  .replace('<!--NAV-->', nav('intent', '../'))
+  .replace('</body>', FOOTER + '\n</body>'));
+writeFileSync(`${OUT}/intent.md`, readFileSync('intent/INTENT.md'));
+writeFileSync(`${OUT}/intent-template.md`, readFileSync('intent/TEMPLATE.md'));
 count++;
 writeFileSync(`${OUT}/favicon.svg`, readFileSync('src/favicon.svg'));
 writeFileSync(`${OUT}/factory-setup.md`, readFileSync('prompt/factory-setup.md'));

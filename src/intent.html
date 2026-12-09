@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intent · The factory model</title>
+<meta name="description" content="Say why something should exist, clearly enough that a person gets it in a minute and an agent could rebuild it from scratch.">
+<link rel="canonical" href="https://factory.csbaird.com/intent/">
+<link rel="alternate" type="text/markdown" href="../intent.md">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<style>
+/* Intent: a short presentation generated from intent/INTENT.md (build.mjs). One idea per screen;
+   the raw markdown is one toggle away for agents and for copying. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f10);--ink:light-dark(#111214,#ececec);--mute:light-dark(#6b7076,#8b9096);--hum:light-dark(#b4585a,#d07b7c);--mac:light-dark(#4b6f8a,#7ba3bf);--panel:light-dark(#f6f7f8,#16181a);--line:light-dark(#e6e8ea,#25282b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{font-size:clamp(16px,calc(6px + .78vw),26px);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--mac);text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--mac) 40%,transparent)}
+a:hover{text-decoration-color:currentColor}
+h1,h2,h3{font-weight:500;letter-spacing:-.022em;line-height:1.2;margin:0}
+h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:12px}
+h2{font-size:clamp(1.375rem,2.6vw,1.75rem);margin-bottom:8px;text-wrap:balance}
+h3{font-size:1rem;margin-bottom:4px}
+p{margin:0 0 12px}
+code{font:.875em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:3px}
+.wrap{max-width:68.75rem;margin:0 auto;padding:0 max(4vw,16px)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:clamp(20px,4vw,36px)}
+.seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:999px}
+.seg button{font:500 .8125rem Inter,system-ui,sans-serif;background:none;color:var(--mute);border:0;padding:5px 14px;min-height:30px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 .8125rem Inter,system-ui,sans-serif;background:none;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:30px;cursor:pointer;text-decoration:none;transition:color .2s,border-color .2s}
+.pill:hover{color:var(--ink);border-color:var(--ink)}
+.bar .seg{margin-right:auto}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.sl{padding:clamp(40px,8vw,88px) 0;border-top:1px solid var(--line)}
+.sl:first-child{border-top:0}
+.kick{display:block;font-size:.75rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--hum);margin-bottom:10px}
+.sub{color:var(--mute);max-width:52ch;margin-bottom:24px}
+
+/* 1. The hook */
+.hero{display:grid;gap:32px 56px;align-items:center}
+@media(min-width:821px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.lede{font-size:1.125rem;font-weight:300;color:var(--mute);max-width:44ch;margin-bottom:28px}
+.hook p{font-size:clamp(1.125rem,1.9vw,1.3125rem);line-height:1.55;max-width:34ch;letter-spacing:-.01em}
+.hook p+p{color:var(--mute)}
+.map{display:block;text-decoration:none;color:var(--mute);font-size:.8125rem}
+.map svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+.map .dim{opacity:.4}
+.map .nt{font-size:12px;font-weight:500;fill:var(--ink)}
+.map .ns{font-size:9.5px;font-weight:300;fill:var(--mute)}
+.map .il{font-size:12px;font-weight:600;fill:var(--hum)}
+.map .pipe{stroke:var(--hum);stroke-width:3;fill:none;stroke-dasharray:6 5;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-11}}
+.map figcaption{margin-top:10px;max-width:40ch}
+
+/* 2. Problems: sideways-sliding cards */
+.slides ol{list-style:none;margin:0;padding:2px 2px 12px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.slides ol::-webkit-scrollbar{display:none}
+.slide{flex:0 0 min(17rem,82%);scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;padding:16px 18px 18px;background:var(--bg)}
+.slide svg{display:block;width:100%;height:auto;max-width:13rem;margin:0 auto 10px}
+.slide p,.card p,.goal li{font-size:.9063rem;line-height:1.5;color:var(--mute);margin:0}
+.slidenav{display:flex;align-items:center;gap:10px;margin-top:6px}
+.slidenav button{font:500 1.125rem/1 Inter,system-ui,sans-serif;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.slidenav button:disabled{opacity:.35;cursor:default}
+.slidenav .count{font-size:.8125rem;color:var(--mute);font-variant-numeric:tabular-nums}
+svg .s{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+svg .h{fill:none;stroke:var(--hum);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+svg .f{fill:var(--panel);stroke:var(--line)}
+svg .hf{fill:var(--hum)}
+
+/* 3. Givens */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tag,.gnum,.badge{display:inline-block;font:500 .625rem/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;margin-bottom:10px}
+.card.constraint .tag{background:var(--ink);color:var(--bg)}
+.card.assumption .tag{border:1px solid var(--mute);color:var(--mute)}
+
+/* 4. Goals */
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:12px}
+.goal{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.gnum{background:var(--hum);color:var(--bg)}
+.measure{font-size:.9063rem;margin:4px 0 10px}
+.measure span{display:block;font-size:.6875rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--hum)}
+.goal ul{margin:0;padding-left:18px}
+.goal li{padding:2px 0}
+.goal li.planned{opacity:.6}
+.badge{border:1px dashed var(--mute);color:var(--mute);margin:0 0 0 6px;vertical-align:1px;padding:2px 5px}
+
+/* 5. Write your own */
+.own{display:grid;gap:24px 56px}
+@media(min-width:821px){.own{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.own ol{margin:0;padding-left:1.2em;color:var(--mute)}
+.own li{margin-bottom:8px}
+.own li b{color:var(--ink);font-weight:500}
+pre{margin:0;background:var(--panel);padding:16px 18px;border-radius:10px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;font:.8125rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.tbar{display:flex;gap:8px;margin-bottom:8px}
+
+#md{padding:28px 0 64px}
+#md pre{font-size:.8438rem}
+
+/* Wide screens: one idea per screen, with a gentle snap. */
+@media(min-width:821px) and (min-height:560px){html:has(#deck:not([hidden])){scroll-snap-type:y proximity}nav.site{scroll-snap-align:start}.sl{min-height:86vh;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.map .pipe{animation:none}}
+<!--NAVCSS-->
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+</style>
+</head>
+<body>
+<!--NAV-->
+<main class="wrap">
+<div class="bar">
+<span class="seg" role="group" aria-label="View"><button type="button" class="on" data-v="deck" aria-pressed="true">Presentation</button><button type="button" data-v="md" aria-pressed="false">Markdown</button></span>
+<button type="button" class="pill" data-copy="md-src" aria-live="polite">Copy markdown</button>
+<a class="pill" href="../intent.md" download="INTENT.md">Download</a>
+</div>
+
+<div id="deck">
+<section class="sl">
+<div class="hero">
+<div>
+<h1>Intent</h1>
+<p class="lede"><!--LEDE--></p>
+<div class="hook"><!--HOOK--></div>
+</div>
+<a class="map" href="../#intent" aria-label="The factory map, with intent highlighted. Open the factory map.">
+<svg viewBox="0 0 420 120" role="img" aria-label="You send intent to the factory, which ships product to the customer. Intent is highlighted.">
+<defs><marker id="ia" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--hum)"/></marker></defs>
+<g class="dim"><rect x="296" y="40" width="120" height="50" rx="6" fill="var(--bg)" stroke="var(--mute)" stroke-dasharray="4 4"/><text class="nt" x="356" y="62" text-anchor="middle">Customer</text><text class="ns" x="356" y="77" text-anchor="middle">uses it</text><path d="M270 65H291" stroke="var(--mac)" stroke-width="1.5"/><path d="M64 40V18H356V37" fill="none" stroke="var(--hum)" stroke-dasharray="4 4"/></g>
+<rect x="150" y="40" width="120" height="50" rx="6" fill="var(--panel)" stroke="var(--mac)"/><text class="nt" x="210" y="62" text-anchor="middle">Factory</text><text class="ns" x="210" y="77" text-anchor="middle">people, agents or both</text>
+<rect x="4" y="40" width="120" height="50" rx="6" fill="var(--bg)" stroke="var(--hum)"/><text class="nt" x="64" y="62" text-anchor="middle">You</text><text class="ns" x="64" y="77" text-anchor="middle">the owner</text>
+<path class="pipe" d="M126 65H144" marker-end="url(#ia)"/>
+<text class="il" x="137" y="110" text-anchor="middle">Intent</text><path d="M137 100V72" stroke="var(--hum)" stroke-width="1"/>
+</svg>
+<figcaption>Intent is what you send the factory. It's usually the narrowest pipe, because only you can fill it.</figcaption>
+</a>
+</div>
+</section>
+
+<section class="sl">
+<span class="kick">What gets in the way</span>
+<h2>Why intent gets lost</h2>
+<div class="slides" data-slides>
+<ol><!--PROBLEMS--></ol>
+<div class="slidenav"><button type="button" data-dir="-1" aria-label="Previous problem">‹</button><span class="count" aria-live="polite"></span><button type="button" data-dir="1" aria-label="Next problem">›</button></div>
+</div>
+</section>
+
+<section class="sl">
+<span class="kick">What we take as given</span>
+<h2>Fixed limits, and the bets we're making</h2>
+<p class="sub">Constraints don't move. Assumptions could be wrong; when one breaks, rewrite the page.</p>
+<div class="cgrid"><!--GIVENS--></div>
+</section>
+
+<section class="sl">
+<span class="kick">What good looks like</span>
+<h2>Goals, each with one measure</h2>
+<p class="sub">Objectives under each goal are what moves the measure. Not built yet? It stays in place, greyed.</p>
+<div class="goals"><!--GOALS--></div>
+</section>
+
+<section class="sl">
+<div class="own">
+<div>
+<span class="kick">Write your own</span>
+<h2>One file at the root of the repo</h2>
+<p class="sub">This page is generated from its own <a href="../intent.md">INTENT.md</a>. Yours can be too.</p>
+<ol>
+<li><b>Start with the need.</b> Two or three sentences of prose: who, what and why now.</li>
+<li><b>Say why, not how.</b> Leave the method to the factory.</li>
+<li><b>A line per card.</b> If it needs a paragraph, it belongs in another doc.</li>
+<li><b>Test it.</b> Could a fresh agent rebuild the project from this file alone?</li>
+</ol>
+</div>
+<div>
+<div class="tbar"><button type="button" class="pill" data-copy="tpl-src" aria-live="polite">Copy template</button><a class="pill" href="../intent-template.md" download="INTENT.md">Download</a></div>
+<pre id="tpl-src"><!--TEMPLATE--></pre>
+</div>
+</div>
+</section>
+</div>
+
+<div id="md" hidden><pre id="md-src"><!--MD--></pre></div>
+</main>
+<script>
+{
+const deck=document.getElementById('deck'),md=document.getElementById('md');
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const m=b.dataset.v==='md';deck.hidden=m;md.hidden=!m;document.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
+document.querySelectorAll('[data-copy]').forEach(b=>{const l=b.textContent;b.onclick=()=>navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent=l,1500)},()=>{b.textContent='Select and copy'})});
+document.querySelectorAll('[data-slides]').forEach(s=>{const ol=s.querySelector('ol'),items=[...ol.children],c=s.querySelector('.count'),[prev,next]=s.querySelectorAll('.slidenav button'),step=()=>items[0].offsetWidth+14;
+const upd=()=>{const end=ol.scrollLeft+ol.clientWidth>=ol.scrollWidth-4,i=end?items.length:Math.min(items.length,Math.round(ol.scrollLeft/step())+1);c.textContent=i+' / '+items.length;prev.disabled=ol.scrollLeft<4;next.disabled=end};
+s.querySelectorAll('.slidenav button').forEach(b=>b.onclick=()=>ol.scrollBy({left:b.dataset.dir*step(),behavior:'smooth'}));
+ol.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()});
+}
+</script>
+</body>
+</html>
