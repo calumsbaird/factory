@@ -18,26 +18,43 @@ Then repeat: fixing it moves the bottleneck.
 
 ## 1. Write down your intent
 
-Say why the project exists and what good looks like, never how. Keep it in one short file that you, your agents and your team all work from, and change it as you learn.
+What are we trying to do, and why? Write it in one short file, `INTENT.md`, that you, your team and your agents all work from. Say why and what good looks like, never how, so whoever builds it can find the best way.
 
-- [The intent document](intent/): the outline, after the NASA Systems Engineering Handbook.
-- [Customer conversations](intent/conversations.md): how intent gets better.
+### What goes in it
+
+The need, the problems, assumptions and constraints, and goals with measures. See [the intent document](intent/).
+
+### Keep it current
+
+Talk to customers about their problems, not your idea, and write what you learn back in. When an assumption breaks, rewrite it. See [customer conversations](intent/conversations.md).
 
 ## 2. Find the bottleneck
 
-Draw your factory, then measure where work waits.
+Where is work waiting right now? One step sets the pace, and it's rarely the one that feels slow.
 
-- [Model your factory](bottleneck/model.md): every actor and flow, as a box or a line.
-- [Measure it](bottleneck/measure.md): timestamps, a score per stage, and automated feedback from CI/CD and users.
-- [Examples](bottleneck/examples/): factories and where they back up.
+### Draw your factory
+
+Every person, agent and tool, and the flows between them: intent, product, feedback, briefs and conversations. See [model your factory](bottleneck/model.md).
+
+### Measure where work waits
+
+Timestamp each item at every stage. The stage with the most work waiting longest is the bottleneck. Let CI/CD and user feedback report themselves. See [measure it](bottleneck/measure.md).
+
+### Dig for the cause
+
+The slow step is often a symptom. Ask why until you reach the flaw in the factory underneath it, such as a missing check, an unclear intent or a step nobody owns ([Five whys](https://en.wikipedia.org/wiki/Five_whys)).
+
+### Watch it
+
+Keep the model and its numbers where you look every day, such as an ops dashboard. See [examples](bottleneck/examples/).
 
 ## 3. Fix it
 
-Ask why five times so the fix sticks ([Five whys](https://en.wikipedia.org/wiki/Five_whys)), then measure again.
+What would make it wait less? Fix the cause, and leave everything else alone.
 
-Fix the slowest step, at its cause. Some common ones:
-
-- **You:** sharpen the intent, and batch questions and briefs.
-- **Review:** automate the checks, with a fresh reviewer agent per change.
+- **You:** sharpen the intent; batch questions and briefs.
+- **Review:** automate the checks.
 - **Shipping:** smaller releases, a faster pipeline, automatic rollback.
-- **Demand:** talk to more customers before building more.
+- **Demand:** talk to customers before building more.
+
+Then go back to step 2, because the bottleneck has moved.

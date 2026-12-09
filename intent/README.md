@@ -20,4 +20,4 @@ A cut-down version of the needs, goals and objectives in the [NASA Systems Engin
 - The page people read is generated from the same file agents read, so they never disagree.
 - When an assumption breaks, rewrite the page.
 
-[Template](TEMPLATE.md) · [Example: this project's intent](../INTENT.md) · [Customer conversations](conversations.md)
+[Template](TEMPLATE.md) · [Example: this project's intent](../INTENT.md) · [Customer conversations](conversations.md) · [Why intent matters](INTENT.md)

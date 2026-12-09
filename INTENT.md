@@ -44,62 +44,86 @@ Reports arrive vague or duplicated, and the easy fix is a band-aid. Ask why unti
 
 ## Goals
 
-### G1. Spend human time only where it counts
-
-Measure: people-minutes per outcome delivered.
-
-#### O1.1 People give intent and talk to customers
-
-Everything else is done by the parts that scale.
-
-#### O1.2 The factory never waits on a person
-
-Questions are batched, and decisions are made once.
-
-### G2. Solve the right problem
+### G1. Build the right thing
 
 Measure: share of delivered work that customers use or ask for again.
 
-#### O2.1 Every piece of work traces to the intent
+#### O1.1 Talk to customers before building
 
-Each task names the need and goal it serves.
+Conversations per week, about their problems rather than our idea.
 
-#### O2.2 Decide on customer evidence
+#### O1.2 Every bet has a measure and a kill rule
 
-Each bet has a measure and a kill rule set in advance.
+Share of bets with both, set before the work starts.
 
-### G3. Deliver quickly
+#### O1.3 Learn from use
 
-Measure: lead time from a stated need to the outcome in customers' hands.
+Share of shipped work whose use is measured.
 
-#### O3.1 Work at the constraint first
+### G2. Intent is clear
 
-Effort elsewhere waits.
+Measure: a new reader, human or agent, can restate the need without asking.
 
-#### O3.2 Small batches
+#### O2.1 One short file per project
 
-At most four pieces of work in progress.
+Share of projects with an `INTENT.md` that reads in under two minutes.
 
-### G4. Always know where the bottleneck is
+#### O2.2 People get it in a minute
 
-Measure: the current bottleneck is named, from data under a day old.
+Time for a new reader to restate the need.
 
-#### O4.1 Timestamp every item at every stage
+#### O2.3 Agents act on it without asking
 
-Asked, started, reviewed, shipped, used.
+Clarifying questions about intent per task.
 
-#### O4.2 Score each stage
+#### O2.4 All work traces to it
 
-Items waiting × age of the oldest.
+Share of tasks linked to a goal.
 
-### G5. Fix problems at the root
+### G3. The bottleneck is always known
 
-Measure: share of delivered work reported broken again.
+Measure: the bottleneck is named from data under a day old.
 
-#### O5.1 Five whys on every bug report
+#### O3.1 The factory is drawn
 
-The fix changes the process, not just the symptom.
+Share of real flows that appear in the model.
 
-#### O5.2 Repeats become automated checks
+#### O3.2 Every item is timestamped at every stage
 
-A problem that comes back gets a check so it can't.
+Share of items with a complete history.
+
+#### O3.3 Scores update themselves
+
+Days without a hand edit to the dashboard.
+
+#### O3.4 Failures report themselves
+
+Share of failures found before a person notices.
+
+#### O3.5 Look past the surface
+
+Share of bottlenecks traced to a root cause with five whys.
+
+### G4. The factory improves over time
+
+Measure: outcomes per operator-hour, trending up week on week.
+
+#### O4.1 Less operator time
+
+Operator minutes per outcome.
+
+#### O4.2 Fewer resources
+
+Cost, compute or tokens per outcome.
+
+#### O4.3 Faster delivery
+
+Lead time from a stated need to the outcome in customers' hands, median and p90.
+
+#### O4.4 Fixes stick
+
+Repeat-problem rate.
+
+#### O4.5 Every fix is checked
+
+Share of fixes followed by a re-measure.
