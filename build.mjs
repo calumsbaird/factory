@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync
 import { marked } from 'marked';
 
 const PAGES = [
-  ['intent', 'Intent'], ['mission', 'Mission'], ['inspiration', 'Inspiration'], ['examples', 'Examples'],
+  ['intent', 'Intent'], ['inspiration', 'Inspiration'], ['examples', 'Examples'],
   ['levels', 'Maturity levels'], ['setup', 'Setup prompt'],
 ];
 const OUT = 'dist';
@@ -85,24 +85,24 @@ function parseIntent(md) {
   return out;
 }
 const il = s => marked.parseInline(s);
-const PROBLEM_ICONS = [
-  // grows into a spec: a page that keeps getting longer
-  '<rect class="f" x="58" y="6" width="44" height="58" rx="4"/><path class="s" d="M66 16h28M66 24h28M66 32h28M66 40h28M66 48h28M66 56h20"/><path class="h" d="M112 22v30M106 46l6 6 6-6"/>',
-  // two readers: a person and a robot looking at one page
-  '<rect class="f" x="62" y="10" width="36" height="50" rx="4"/><circle class="s" cx="30" cy="26" r="7"/><path class="s" d="M18 52c2-9 22-9 24 0"/><rect class="s" x="120" y="19" width="20" height="16" rx="3"/><path class="s" d="M130 15v4M118 52c2-9 22-9 24 0"/><path class="h" d="M44 35h12M116 35h-12"/>',
-  // saying how: a single fixed path where many could go
-  '<circle class="hf" cx="18" cy="35" r="6"/><path class="h" d="M26 35h112"/><path class="s" d="M26 35c40-30 70-30 112 0M26 35c40 30 70 30 112 0" stroke-dasharray="3 5"/><circle class="s" cx="144" cy="35" r="6"/>',
-  // lives in chat: scattered bubbles
-  '<rect class="f" x="14" y="8" width="44" height="20" rx="8"/><rect class="f" x="70" y="22" width="50" height="20" rx="8"/><rect class="f" x="30" y="42" width="40" height="20" rx="8"/><rect class="f" x="112" y="48" width="36" height="16" rx="8"/><path class="h" d="M128 12l8 8M136 12l-8 8"/>',
-  // code outlives reasons: code lines and a missing "why"
-  '<rect class="f" x="40" y="8" width="80" height="54" rx="4"/><path class="s" d="M50 20h22M58 30h34M58 40h26M50 50h18"/><circle class="h" cx="132" cy="20" r="9"/><path class="h" d="M129 17c0-4 7-4 6 0 0 3-3 3-3 6"/>',
-];
+const slug = t => t.replace(/<[^>]+>/g, '').toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// One small diagram per problem, by the problem's slug; anything else gets the generic one.
+const PROBLEM_ICONS = {
+  'mushy-humans': '<path class="f" d="M52 52c-12-14-4-38 20-42s44 6 40 26-10 26-30 26-22 2-30-10z"/><circle class="hf" cx="70" cy="32" r="2.5"/><circle class="hf" cx="92" cy="30" r="2.5"/><path class="h" d="M70 46c6-3 14 3 22-1"/><path class="s" d="M118 14c6 4 6 10 0 14M126 10c9 7 9 17 0 22"/>',
+  'limited-human-bandwidth': '<rect class="f" x="8" y="14" width="56" height="42" rx="4"/><path class="s" d="M18 26h36M18 35h36M18 44h36"/><path class="h" d="M64 31h32v8H64"/><rect class="s" x="96" y="25" width="10" height="20" rx="2"/><path class="h" d="M112 35h36" stroke-dasharray="2 4"/>',
+  'solve-the-right-problem': '<circle class="s" cx="100" cy="35" r="26"/><circle class="s" cx="100" cy="35" r="15"/><circle class="hf" cx="100" cy="35" r="4"/><path class="h" d="M14 14l52 8M58 16l8 6-9 4"/>',
+  'solve-it-quickly': '<rect class="f" x="10" y="26" width="16" height="16" rx="3"/><rect class="f" x="34" y="26" width="16" height="16" rx="3"/><rect class="f" x="58" y="26" width="16" height="16" rx="3"/><path class="h" d="M84 34h58M134 27l8 7-8 7"/>',
+  'find-the-bottleneck': '<rect class="f" x="6" y="22" width="40" height="26" rx="4"/><rect class="f" x="114" y="22" width="40" height="26" rx="4"/><rect class="f" x="62" y="22" width="36" height="26" rx="4" style="stroke:var(--hum)"/><circle class="hf" cx="58" cy="14" r="3"/><circle class="hf" cx="68" cy="14" r="3"/><circle class="hf" cx="78" cy="14" r="3"/><circle class="hf" cx="88" cy="14" r="3"/><circle class="hf" cx="98" cy="14" r="3"/>',
+  'messy-bug-reports': '<rect class="f" x="16" y="10" width="38" height="26" rx="4" transform="rotate(-8 35 23)"/><rect class="f" x="62" y="30" width="38" height="26" rx="4" transform="rotate(6 81 43)"/><rect class="f" x="106" y="12" width="38" height="26" rx="4" transform="rotate(-4 125 25)"/><path class="h" d="M30 22h12M76 42h10M120 24h12"/>',
+};
+const ICON = '<rect class="f" x="50" y="8" width="60" height="54" rx="6"/><path class="s" d="M60 22h40M60 32h40M60 42h26"/>';
 function renderIntent(md, tpl) {
   const d = parseIntent(md);
-  const problems = d.problems.map((p, i) => `<li class="slide"><svg viewBox="0 0 160 70" aria-hidden="true">${PROBLEM_ICONS[i % PROBLEM_ICONS.length]}</svg><h3>${il(p.title)}</h3><p>${il(p.body || '')}</p></li>`).join('');
+  const problems = d.problems.map(p => `<li class="slide" id="${slug(p.title)}"><svg viewBox="0 0 160 70" aria-hidden="true">${PROBLEM_ICONS[slug(p.title)] || ICON}</svg><h3>${il(p.title)}</h3><p>${il(p.body || '')}</p></li>`).join('');
   const givens = d.givens.map(g => `<div class="card ${g.kind}"><span class="tag">${g.kind}</span><h3>${il(g.title)}</h3><p>${il(g.body)}</p></div>`).join('');
   const goals = d.goals.map(g => `<article class="goal"><span class="gnum">${g.num}</span><h3>${il(g.title)}</h3>${g.measure ? `<p class="measure"><span>Measure</span>${il(g.measure)}</p>` : ''}<ul>${g.items.map(o => `<li${o.planned ? ' class="planned"' : ''}>${il(o.text)}${o.planned ? '<span class="badge">Planned</span>' : ''}</li>`).join('')}</ul></article>`).join('');
   return tpl
+    .replace('<!--TITLE-->', () => il(d.title || 'Intent'))
     .replace('<!--LEDE-->', () => il(d.lede || ''))
     .replace('<!--HOOK-->', () => d.hook.map(p => `<p>${il(p)}</p>`).join(''))
     .replace('<!--PROBLEMS-->', () => problems)

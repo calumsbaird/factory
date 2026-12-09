@@ -8,6 +8,8 @@ const OLD = 'https://factory.game.csbaird.com';
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // The mission page became the intent page; keep old links (and their #anchors) working.
+    if (url.pathname === '/mission' || url.pathname === '/mission/') return Response.redirect(url.origin + '/intent/', 301);
     if ((url.pathname === '/api' || url.pathname.startsWith('/api/')) || url.pathname === '/usage-export.mjs') {
       if (env.OLD) return env.OLD.fetch(req);
       return fetch(new Request(OLD + url.pathname + url.search, req));

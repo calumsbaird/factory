@@ -8,6 +8,6 @@
 - Slow, careful thinking is expensive and runs out.
 - Decide rules in advance, when you're calm, not in the moment.
 
-**Where it's used:** Problem: [mushy humans](../../mission/#mushy-humans).
+**Where it's used:** Problem: [mushy humans](../../intent/#mushy-humans).
 
 **Read:** <a href="https://en.wikipedia.org/wiki/Thinking,_Fast_and_Slow" rel="noopener"><em>Thinking, Fast and Slow</em> (Wikipedia)</a>

@@ -1,61 +1,79 @@
-# Intent
+# The factory model
 
-> Say why something should exist, clearly enough that a person gets it in a minute and an agent could rebuild it from scratch.
+> A framework for getting the most out of AI on outcomes that matter.
 
 ## Need
 
-An agent can build almost anything you can describe. The hard part is the describing: what you want, for whom, and why. Say it badly and the factory builds the wrong thing, quickly.
+AI can now write more in an hour than you can read in a week. Building is no longer the limit. You are: your attention, your judgment, and how clearly you say what you want.
 
-An intent document is the shortest clear statement of why a project exists. It is the input to the factory, and the one thing you would keep if you threw the code away.
+Anything that turns intent into results is a factory, and one step sets its pace. Find that step, fix it, and find the next one. Spend yourself only where it counts.
 
-### Mission pages turn into specs
+### Mushy humans
 
-They grow sections, measures and roadmaps until nobody reads them.
+The least reliable part of the system: limited attention, a rambling mind, and the usual biases ([Thinking, Fast and Slow](../inspiration/thinking-fast-and-slow/)).
 
-### One page has two readers
+### Limited human bandwidth
 
-People skim and want the point. Agents want structure. A document written for one fails the other.
+Every word you read or type comes out of the scarcest budget. AI can read, write and check far more, without tiring.
 
-### Saying how locks in a solution
+### Solve the right problem
 
-Prescribing the method stops the factory finding a better one.
+Being able to build it doesn't mean you should. Every piece of work needs a need, a customer and a measure ([The Mom Test](../inspiration/mom-test/)).
 
-### Intent lives in chat
+### Solve it quickly
 
-It is scattered across threads, so each new session starts by guessing.
+Speed comes from working on the constraint in small batches, not from working harder everywhere ([Flow](../inspiration/flow/)).
 
-### Code outlives its reasons
+### Find the bottleneck
 
-Without the why, nobody can tell which parts matter when starting over.
+It moves, and it's rarely where it feels like it is. Without data on where work waits, effort goes to the wrong step.
+
+### Messy bug reports
+
+Reports arrive vague or duplicated, and the easy fix is a band-aid. Ask why until you reach the process ([Five whys](../inspiration/five-whys/)).
 
 ## Assumptions and constraints
 
-- **Constraint: one markdown file.** `INTENT.md` at the root of the repo is the source. Pages are generated from it.
-- **Constraint: two minutes to read.** Detail goes in the docs it links to.
-- **Assumption: agents build better when they know why.** Given the purpose, they choose the method well.
-- **Assumption: rebuilding is cheap.** Code can be regenerated. Clear intent can't.
+- **Constraint: your hours don't scale.** Only the quality of what you put in can grow.
+- **Assumption: every factory is unique.** It is shaped by its problem, customers and tools, so you build your own.
+- **Assumption: the constraint can be anywhere.** Your attention, review, deploys, compute, tokens or demand. It moves as each is fixed.
+- **Assumption: AI keeps getting cheaper and better.** Generation stops being the limit. Judgment, coordination and demand become it.
+- **Assumption: demand is found, not made.** Build for the customers who already pull ([The Power of PULL](../inspiration/power-of-pull/)).
 
 ## Goals
 
-### G1. A person gets it in a minute
+### G1. Spend human bandwidth only where it counts
 
-Measure: time for a new reader to say the need back in their own words.
+Measure: owner minutes per outcome delivered.
 
-- The need reads as prose, a hook rather than a heading
-- Problems, givens and goals as cards with a line each
-- Unbuilt objectives shown in place, greyed and marked planned
+- The owner gives intent and talks to customers; AI does the rest
+- The factory never waits on the owner
 
-### G2. An agent can act on it without asking
+### G2. Solve the right problem
 
-Measure: questions an agent asks about intent before it starts.
+Measure: share of delivered work that customers use or ask for again.
 
-- One plain markdown file with a fixed outline
-- One measure per goal, so done is checkable
+- Every piece of work traces to a stated need and goal
+- Decide on customer evidence, with a measure and a kill rule set in advance
 
-### G3. A fresh factory could rebuild it from scratch
+### G3. Deliver quickly
 
-Measure: a rebuild from `INTENT.md` alone meets every goal's measure.
+Measure: lead time from a stated need to the outcome in customers' hands.
 
-- Says why and what good looks like, never how
-- Constraints only where they are real: hosting, budget, law
-- A rebuild test: hand the file to a fresh agent and compare (planned)
+- Work at the constraint first
+- Small batches, at most four pieces of work in progress
+
+### G4. Always know where the bottleneck is
+
+Measure: the current bottleneck is named, from data under a day old.
+
+- Timestamp every item at every stage
+- Score each stage: items waiting × age of the oldest
+- Measure each flow's size and quality
+
+### G5. Fix problems at the root
+
+Measure: share of delivered work reported broken again.
+
+- Five whys on every bug report
+- A problem that repeats becomes an automated check

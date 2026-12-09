@@ -8,6 +8,6 @@
 - Ask about specifics in the past: what they did, what it cost them, what they tried.
 - Compliments and hypotheticals aren't evidence; commitments are.
 
-**Where it's used:** Home: conversations with customers. Problem: [solving the right problem](../../mission/#solve-the-right-problem).
+**Where it's used:** Home: conversations with customers. Problem: [solving the right problem](../../intent/#solve-the-right-problem).
 
 **Read:** <a href="https://www.momtestbook.com/" rel="noopener">momtestbook.com</a>

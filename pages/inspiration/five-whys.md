@@ -7,6 +7,6 @@
 - Stop the line on a defect and ask why until you reach a process cause.
 - Fix the process so the defect can't recur; a patch alone guarantees a repeat.
 
-**Where it's used:** Problem: [messy bug reports](../../mission/#messy-bug-reports).
+**Where it's used:** Problem: [messy bug reports](../../intent/#messy-bug-reports).
 
 **Read:** <a href="https://en.wikipedia.org/wiki/Five_whys" rel="noopener">Five whys (Wikipedia)</a>
