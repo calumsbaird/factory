@@ -11,6 +11,6 @@ The factory model as plain markdown: what should I do now? Write down your inten
 - Cite sources where they're used, with a link; no separate inspiration section.
 - Generic only: no project-specific detail (game terms, task ids, hosts, ports, dollar figures from one project).
 - Nothing private: no emails, IPs, tokens, account or database ids.
-- `node .github/check-links.mjs` must pass (the PR check runs it).
+- `node .github/check-links.mjs` must pass (the merge script runs it).
 - A fresh reviewer agent checks every change for leakage and privacy.
 - Commit with `git -c user.name=Claude -c user.email=noreply@anthropic.com commit` and a `Fixes: <id>` line; work on `claude/<task>` branches, PR to `main`.
